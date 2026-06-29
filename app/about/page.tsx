@@ -13,6 +13,25 @@ export default function About() {
   const [particles, setParticles] = useState<Particle[]>([]);
   const particleIdRef = useRef(0);
 
+  const snoreAudioRef = useRef<HTMLAudioElement | null>(null);
+
+  const handleMouseEnter = () => {
+    if (typeof window === 'undefined') return;
+    if (snoreAudioRef.current) return;
+    const audio = new Audio('https://res.cloudinary.com/dg361q5uv/video/upload/v1782727993/cartoon-snore-whistling-male-bosnow-1-00-04_jlmlcf.mp3');
+    audio.loop = true;
+    audio.volume = 0.3;
+    audio.play().catch(() => {});
+    snoreAudioRef.current = audio;
+  };
+
+  const handleMouseLeave = () => {
+    if (snoreAudioRef.current) {
+      snoreAudioRef.current.pause();
+      snoreAudioRef.current = null;
+    }
+  };
+
   const handleMascotMouseMove = (e: MouseEvent<HTMLDivElement>) => {
     if (Math.random() > 0.85) {
       const rect = e.currentTarget.getBoundingClientRect();
@@ -61,6 +80,8 @@ export default function About() {
         <div
           className="md:col-span-5 relative h-[400px] bg-white border-2 border-[#0F172A] hard-shadow flex items-center justify-center overflow-hidden cursor-crosshair group"
           id="mascot-canvas"
+          onMouseEnter={handleMouseEnter}
+          onMouseLeave={handleMouseLeave}
           onMouseMove={handleMascotMouseMove}
         >
           {/* Mouse-triggered particles */}

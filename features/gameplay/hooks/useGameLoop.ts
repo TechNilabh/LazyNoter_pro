@@ -125,29 +125,13 @@ export const useGameLoop = (
         osc.start();
         osc.stop(now + 0.05);
       } else if (type === 'SUCCESS') {
-        const freqs = [523.25, 659.25, 783.99, 1046.50];
-        freqs.forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.1);
-          const g = ctx.createGain();
-          g.gain.setValueAtTime(0.06, now + idx * 0.1);
-          g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.2);
-          osc.connect(g);
-          g.connect(ctx.destination);
-          osc.start(now + idx * 0.1);
-          osc.stop(now + idx * 0.1 + 0.2);
-        });
+        const audio = new Audio('https://res.cloudinary.com/dg361q5uv/video/upload/v1782728245/mixkit-fairy-cartoon-success-voice-344_k7tkch.wav');
+        audio.volume = 0.5;
+        audio.play().catch(() => {});
       } else if (type === 'HIT') {
-        const osc = ctx.createOscillator();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(150, now);
-        osc.frequency.linearRampToValueAtTime(60, now + 0.25);
-        gainNode.gain.setValueAtTime(0.12, now);
-        gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-        osc.connect(gainNode);
-        osc.start();
-        osc.stop(now + 0.25);
+        const audio = new Audio('https://res.cloudinary.com/dg361q5uv/video/upload/v1782727996/mixkit-cartoon-failure-piano-473_kdonyx.wav');
+        audio.volume = 0.5;
+        audio.play().catch(() => {});
       }
     } catch (e) {}
   };

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
 
@@ -20,6 +20,46 @@ export const MascotCard: React.FC<MascotCardProps> = ({
   onSelect,
 }) => {
   const [isHovered, setIsHovered] = useState(false);
+
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const handleMouseEnter = () => {
+    setIsHovered(true);
+    if (typeof window === 'undefined') return;
+
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+
+    let url = '';
+    let loop = false;
+
+    if (id === 'nappy') {
+      url = 'https://res.cloudinary.com/dg361q5uv/video/upload/v1782727993/cartoon-snore-whistling-male-bosnow-1-00-04_jlmlcf.mp3';
+    } else if (id === 'wakey') {
+      url = 'https://res.cloudinary.com/dg361q5uv/video/upload/v1782727998/mixkit-software-interface-remove-2576_opuogd.wav';
+      loop = true;
+    } else if (id === 'drowsy') {
+      url = 'https://res.cloudinary.com/dg361q5uv/video/upload/v1782727992/soundreality-pop-423717_eqdwec.mp3';
+    }
+
+    if (url) {
+      const audio = new Audio(url);
+      audio.loop = loop;
+      audio.volume = 0.3;
+      audio.play().catch(() => {});
+      audioRef.current = audio;
+    }
+  };
+
+  const handleMouseLeave = () => {
+    setIsHovered(false);
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current = null;
+    }
+  };
 
   const playSelectTone = () => {
     try {
@@ -64,8 +104,8 @@ export const MascotCard: React.FC<MascotCardProps> = ({
   return (
     <div
       onClick={handleSelect}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
       className={`relative bg-white border-[2.5px] border-[#111111] p-4 rounded-lg cursor-pointer transition-all duration-100 select-none ${
         selected
           ? 'ring-[3.5px] ring-[#6366F1] ring-offset-2 shadow-none translate-x-[2px] translate-y-[2px]'

@@ -32,134 +32,44 @@ export const DataOrbCanvas: React.FC<DataOrbCanvasProps> = ({ onMascotClick }) =
   const squashRef = useRef(1);
   const stretchRef = useRef(1);
   const clickCountRef = useRef(0);
+  const isHoveredRef = useRef(false);
 
-  // Web Audio Context State
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const snoreOscRef = useRef<OscillatorNode | null>(null);
-  const snoreGainRef = useRef<GainNode | null>(null);
-  const snoreTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  // Audio References
+  const snoreAudioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
 
-  // Audio Synthesizer Helpers
-  const initAudio = () => {
-    if (!audioCtxRef.current) {
-      audioCtxRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+  const startSnoring = () => {
+    if (typeof window === 'undefined') return;
+    if (snoreAudioRef.current) return;
+    const audio = new Audio('https://res.cloudinary.com/dg361q5uv/video/upload/v1782727993/cartoon-snore-whistling-male-bosnow-1-00-04_jlmlcf.mp3');
+    audio.loop = true;
+    audio.volume = 0.4;
+    audio.play().catch(() => {});
+    snoreAudioRef.current = audio;
+  };
+
+  const stopSnoring = () => {
+    if (snoreAudioRef.current) {
+      snoreAudioRef.current.pause();
+      snoreAudioRef.current = null;
     }
   };
 
-  const playSound = (type: 'CUTE_WAKE' | 'CUTE_SLE' | 'SOFT_POP') => {
-    try {
-      initAudio();
-      const ctx = audioCtxRef.current;
-      if (!ctx) return;
-      if (ctx.state === 'suspended') ctx.resume();
-      
-      const now = ctx.currentTime;
-      const gainNode = ctx.createGain();
-      gainNode.connect(ctx.destination);
-
-      if (type === 'CUTE_WAKE') {
-        const osc = ctx.createOscillator();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(880, now);
-        osc.frequency.exponentialRampToValueAtTime(1200, now + 0.1);
-        gainNode.gain.setValueAtTime(0.15, now);
-        gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-        osc.connect(gainNode);
-        osc.start();
-        osc.stop(now + 0.15);
-      } else if (type === 'CUTE_SLE') {
-        const osc = ctx.createOscillator();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(600, now);
-        osc.frequency.exponentialRampToValueAtTime(200, now + 0.4);
-        gainNode.gain.setValueAtTime(0.1, now);
-        gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
-        osc.connect(gainNode);
-        osc.start();
-        osc.stop(now + 0.4);
-      } else if (type === 'SOFT_POP') {
-        const osc = ctx.createOscillator();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(400, now);
-        gainNode.gain.setValueAtTime(0.05, now);
-        gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-        osc.connect(gainNode);
-        osc.start();
-        osc.stop(now + 0.05);
-      }
-    } catch (e) {}
+  const playPop = () => {
+    if (typeof window === 'undefined') return;
+    const audio = new Audio('https://res.cloudinary.com/dg361q5uv/video/upload/v1782727992/soundreality-pop-423717_eqdwec.mp3');
+    audio.volume = 0.4;
+    audio.play().catch(() => {});
   };
 
-  const startSnoringSynth = () => {
-    initAudio();
-    const ctx = audioCtxRef.current;
-    if (!ctx || snoreOscRef.current) return;
-    
-    try {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      const lpf = ctx.createBiquadFilter();
-      
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(50, ctx.currentTime);
-      
-      lpf.type = 'lowpass';
-      lpf.frequency.setValueAtTime(150, ctx.currentTime);
-      
-      gain.gain.setValueAtTime(0, ctx.currentTime);
-      
-      osc.connect(lpf);
-      lpf.connect(gain);
-      gain.connect(ctx.destination);
-      
-      osc.start();
-      
-      snoreOscRef.current = osc;
-      snoreGainRef.current = gain;
-      
-      const animateSnore = () => {
-        if (!snoreGainRef.current || stateRef.current !== 'SLUMBER') return;
-        const now = ctx.currentTime;
-        snoreGainRef.current.gain.cancelScheduledValues(now);
-        snoreGainRef.current.gain.linearRampToValueAtTime(0.05, now + 1.5);
-        snoreGainRef.current.gain.linearRampToValueAtTime(0, now + 3);
-        
-        snoreTimeoutRef.current = setTimeout(animateSnore, 3000);
-      };
-      
-      animateSnore();
-    } catch (e) {}
-  };
-
-  const stopSnoringSynth = () => {
-    if (snoreTimeoutRef.current) {
-      clearTimeout(snoreTimeoutRef.current);
-      snoreTimeoutRef.current = null;
-    }
-    if (snoreGainRef.current) {
-      try {
-        const ctx = audioCtxRef.current;
-        const now = ctx ? ctx.currentTime : 0;
-        snoreGainRef.current.gain.cancelScheduledValues(now);
-        snoreGainRef.current.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
-        
-        const osc = snoreOscRef.current;
-        setTimeout(() => {
-          try {
-            osc?.stop();
-          } catch (e) {}
-          snoreOscRef.current = null;
-          snoreGainRef.current = null;
-        }, 150);
-      } catch (e) {
-        snoreOscRef.current = null;
-        snoreGainRef.current = null;
-      }
-    }
+  const playYawn = () => {
+    if (typeof window === 'undefined') return;
+    const audio = new Audio('https://res.cloudinary.com/dg361q5uv/video/upload/v1782727995/tunetank.com_vocal-female-yawn_eotyna.wav');
+    audio.volume = 0.5;
+    audio.play().catch(() => {});
   };
 
   // Organic ZParticle matching reference
@@ -210,16 +120,15 @@ export const DataOrbCanvas: React.FC<DataOrbCanvasProps> = ({ onMascotClick }) =
 
   // Click handler
   const handleCanvasClick = () => {
-    initAudio();
     if (state === 'SLUMBER') {
       clickCountRef.current += 1;
+      playPop();
       
       // On 4th click, awaken!
       if (clickCountRef.current >= 4) {
         clickCountRef.current = 0;
         setState('AWAKENING');
-        stopSnoringSynth();
-        playSound('CUTE_WAKE');
+        stopSnoring();
         squashRef.current = 0.7;
         stretchRef.current = 1.4;
         
@@ -234,22 +143,25 @@ export const DataOrbCanvas: React.FC<DataOrbCanvasProps> = ({ onMascotClick }) =
           
           setTimeout(() => {
             setBubbleText("Nah, back to napping. LazyNoter is on it.");
-            playSound('SOFT_POP');
+            playPop();
             
             setTimeout(() => {
               setShowBubble(false);
-              playSound('CUTE_SLE');
+              playYawn();
               setState('SLUMBER');
               if (onMascotClick) onMascotClick('SLUMBER');
               squashRef.current = 1.3;
               stretchRef.current = 0.7;
-              startSnoringSynth();
+              
+              // Resume snore if still hovered
+              if (isHoveredRef.current) {
+                startSnoring();
+              }
             }, 2500);
           }, 2000);
         }, 500);
       } else {
         // Normal click while slumbering: wiggle Nappy
-        playSound('SOFT_POP');
         squashRef.current = 1.15;
         stretchRef.current = 0.85;
       }
@@ -470,22 +382,26 @@ export const DataOrbCanvas: React.FC<DataOrbCanvasProps> = ({ onMascotClick }) =
     };
   }, []);
 
-  // Snoring hum trigger on first interaction
-  useEffect(() => {
-    const handleInitSnore = () => {
-      if (stateRef.current === 'SLUMBER') {
-        startSnoringSynth();
-      }
-    };
-    window.addEventListener('mousedown', handleInitSnore, { once: true });
-    return () => {
-      stopSnoringSynth();
-      window.removeEventListener('mousedown', handleInitSnore);
-    };
-  }, []);
+  const handleMouseEnter = () => {
+    isHoveredRef.current = true;
+    if (state === 'SLUMBER') {
+      startSnoring();
+    }
+  };
+
+  const handleMouseLeave = () => {
+    isHoveredRef.current = false;
+    stopSnoring();
+  };
 
   return (
-    <div ref={containerRef} className="relative w-full h-[600px] flex items-center justify-center select-none" id="mascot-container">
+    <div
+      ref={containerRef}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      className="relative w-full h-[600px] flex items-center justify-center select-none"
+      id="mascot-container"
+    >
       
       {/* Dream Cloud Bubble (Calibrated to image_b04f1e.png) */}
       <div
