@@ -8,7 +8,7 @@ export interface Brick {
   width: number;
   height: number;
   status: number;
-  label: string;
+  symbolType: 'sync' | 'lecture' | 'alignment' | 'standup' | 'quick' | 'brainstorm';
   color: string;
 }
 
@@ -29,24 +29,24 @@ export interface FloatingScore {
   text: string;
 }
 
-const BRICK_LABELS = [
-  "Status Sync",
-  "Boring Lecture",
-  "Alignment Call",
-  "Agile Standup",
-  "Quick Sync",
-  "Brainstorm"
+const BRICK_SYMBOLS: ('sync' | 'lecture' | 'alignment' | 'standup' | 'quick' | 'brainstorm')[] = [
+  'sync',
+  'lecture',
+  'alignment',
+  'standup',
+  'quick',
+  'brainstorm'
 ];
 
 const BRICK_COLORS = [
   "#FEF08A", // Yellow
-  "#FFB000", // Secondary
-  "#EAEDFF", // Blue/purple
+  "#FFB000", // Cyber Mustard Yellow
+  "#EAEDFF", // Purple-blue
   "#F9F9F7", // Cream
 ];
 
 const BALL_SPEED = 4.5;
-const PADDLE_SPEED = 8;
+const PADDLE_SPEED = 9;
 
 export const useGameLoop = (
   canvasRef: React.RefObject<HTMLCanvasElement | null>,
@@ -56,30 +56,32 @@ export const useGameLoop = (
   const [scores, setScores] = useState<FloatingScore[]>([]);
   const scoreIdRef = useRef(0);
 
-  // Canvas and physics refs
+  // Controls
   const mouseXRef = useRef(300);
   const keysRef = useRef<{ [key: string]: boolean }>({});
+  const lastInputModeRef = useRef<'mouse' | 'keyboard'>('mouse');
   const particlesRef = useRef<Particle[]>([]);
   
   // Nappy (Paddle) physics
   const nappyRef = useRef({
-    w: 80,
+    w: 90,
     h: 40,
-    x: 260,
+    x: 255,
     y: 335,
     baseY: 335,
     squash: 1,
     stretch: 1,
     bounceTimer: 0,
-    expression: 'neutral' as 'neutral' | 'hit' | 'happy',
-    hitTimer: 0
+    expression: 'neutral' as 'neutral' | 'hit' | 'happy' | 'victory',
+    hitTimer: 0,
+    danceAngle: 0
   });
 
   // Ball physics
   const ballRef = useRef({
     x: 300,
-    y: 280,
-    r: 9,
+    y: 260,
+    r: 10,
     dx: BALL_SPEED,
     dy: -BALL_SPEED,
     angle: 0
@@ -123,7 +125,7 @@ export const useGameLoop = (
         osc.start();
         osc.stop(now + 0.05);
       } else if (type === 'SUCCESS') {
-        const freqs = [523.25, 659.25, 783.99, 1046.50]; // C-E-G-C
+        const freqs = [523.25, 659.25, 783.99, 1046.50];
         freqs.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           osc.type = 'sine';
@@ -150,7 +152,6 @@ export const useGameLoop = (
     } catch (e) {}
   };
 
-  // Initialize Bricks
   const initBricks = () => {
     const arr: Brick[] = [];
     const cols = 6;
@@ -163,8 +164,8 @@ export const useGameLoop = (
           width: brickWidth,
           height: brickHeight,
           status: 1,
-          label: BRICK_LABELS[Math.floor(Math.random() * BRICK_LABELS.length)],
-          color: BRICK_COLORS[Math.floor(Math.random() * BRICK_COLORS.length)]
+          symbolType: BRICK_SYMBOLS[(c + r) % BRICK_SYMBOLS.length],
+          color: BRICK_COLORS[(c + r) % BRICK_COLORS.length]
         });
       }
     }
@@ -204,13 +205,11 @@ export const useGameLoop = (
     
     setScores(prev => [...prev, newScore]);
     
-    // Auto-clean score after 1.5 seconds
     setTimeout(() => {
       setScores(prev => prev.filter(s => s.id !== newScore.id));
     }, 1500);
   };
 
-  // Reset Game
   const resetGame = () => {
     initBricks();
     ballRef.current.x = 300;
@@ -218,8 +217,9 @@ export const useGameLoop = (
     ballRef.current.dx = BALL_SPEED * (Math.random() > 0.5 ? 1 : -1);
     ballRef.current.dy = -BALL_SPEED;
     
-    nappyRef.current.x = 260;
+    nappyRef.current.x = 255;
     nappyRef.current.expression = 'neutral';
+    nappyRef.current.danceAngle = 0;
     
     particlesRef.current = [];
     setScores([]);
@@ -237,6 +237,9 @@ export const useGameLoop = (
     let animationId: number;
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (['KeyA', 'ArrowLeft', 'KeyD', 'ArrowRight'].includes(e.code)) {
+        lastInputModeRef.current = 'keyboard';
+      }
       keysRef.current[e.code] = true;
     };
 
@@ -245,6 +248,7 @@ export const useGameLoop = (
     };
 
     const handleMouseMove = (e: MouseEvent) => {
+      lastInputModeRef.current = 'mouse';
       const rect = canvas.getBoundingClientRect();
       mouseXRef.current = (e.clientX - rect.left) * (canvas.width / rect.width);
     };
@@ -253,12 +257,79 @@ export const useGameLoop = (
     window.addEventListener('keyup', handleKeyUp);
     canvas.addEventListener('mousemove', handleMouseMove);
 
-    // Render loop
+    // Vector drawing helper for brick symbols
+    const drawBrickSymbol = (c: CanvasRenderingContext2D, type: string, cx: number, cy: number) => {
+      c.strokeStyle = '#111111';
+      c.lineWidth = 2;
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      
+      if (type === 'sync') {
+        // Two circular arrows
+        c.beginPath();
+        c.arc(cx, cy, 6, 0.15 * Math.PI, 0.85 * Math.PI);
+        c.stroke();
+        c.beginPath();
+        c.arc(cx, cy, 6, 1.15 * Math.PI, 1.85 * Math.PI);
+        c.stroke();
+        // Arrowheads
+        c.fillStyle = '#111111';
+        c.beginPath();
+        c.moveTo(cx + 6, cy - 2); c.lineTo(cx + 9, cy + 2); c.lineTo(cx + 4, cy + 1); c.closePath(); c.fill();
+        c.beginPath();
+        c.moveTo(cx - 6, cy + 2); c.lineTo(cx - 9, cy - 2); c.lineTo(cx - 4, cy - 1); c.closePath(); c.fill();
+      } else if (type === 'lecture') {
+        // Mortarboard cap / Hat
+        c.fillStyle = '#111111';
+        c.beginPath();
+        c.moveTo(cx, cy - 6); c.lineTo(cx + 10, cy - 2); c.lineTo(cx, cy + 2); c.lineTo(cx - 10, cy - 2);
+        c.closePath(); c.fill(); c.stroke();
+        c.beginPath();
+        c.moveTo(cx - 6, cy); c.lineTo(cx - 6, cy + 5); c.arc(cx, cy + 5, 6, Math.PI, 0, true); c.lineTo(cx + 6, cy);
+        c.stroke();
+      } else if (type === 'alignment') {
+        // Target / Bullseye
+        c.beginPath(); c.arc(cx, cy, 7, 0, Math.PI * 2); c.stroke();
+        c.beginPath(); c.arc(cx, cy, 3, 0, Math.PI * 2); c.stroke();
+        c.fillStyle = '#111111';
+        c.beginPath(); c.arc(cx, cy, 1, 0, Math.PI * 2); c.fill();
+      } else if (type === 'standup') {
+        // Stick figure or Flame
+        c.beginPath();
+        c.arc(cx, cy - 4, 3, 0, Math.PI * 2);
+        c.stroke();
+        c.beginPath();
+        c.moveTo(cx, cy - 1); c.lineTo(cx, cy + 5);
+        c.moveTo(cx - 5, cy + 1); c.lineTo(cx + 5, cy + 1);
+        c.moveTo(cx, cy + 5); c.lineTo(cx - 4, cy + 9);
+        c.moveTo(cx, cy + 5); c.lineTo(cx + 4, cy + 9);
+        c.stroke();
+      } else if (type === 'quick') {
+        // Clock
+        c.beginPath(); c.arc(cx, cy, 7, 0, Math.PI * 2); c.stroke();
+        c.beginPath();
+        c.moveTo(cx, cy - 4); c.lineTo(cx, cy); c.lineTo(cx + 3, cy);
+        c.stroke();
+      } else if (type === 'brainstorm') {
+        // Lightbulb
+        c.beginPath();
+        c.arc(cx, cy - 2, 5, 0.7 * Math.PI, 2.3 * Math.PI);
+        c.lineTo(cx + 2.5, cy + 5);
+        c.lineTo(cx - 2.5, cy + 5);
+        c.closePath();
+        c.stroke();
+        // Filaments
+        c.beginPath();
+        c.moveTo(cx - 2.5, cy + 2); c.lineTo(cx + 2.5, cy + 2);
+        c.stroke();
+      }
+    };
+
     const draw = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const state = gameState;
 
-      // 1. Draw Bricks
+      // 1. Draw Bricks (with symbols instead of text)
       bricksRef.current.forEach(b => {
         if (b.status === 0) return;
         
@@ -273,22 +344,19 @@ export const useGameLoop = (
         ctx.fillRect(b.x, b.y, b.width, b.height);
         ctx.strokeRect(b.x, b.y, b.width, b.height);
         
-        // Text inside brick
-        ctx.fillStyle = '#111111';
-        ctx.font = 'bold 9px var(--font-mono)';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        
-        // Truncate text if too long
-        let text = b.label;
-        if (text.length > 11) text = text.substring(0, 9) + '..';
-        ctx.fillText(text.toUpperCase(), b.x + b.width / 2, b.y + b.height / 2);
+        // Draw the vector icon symbol instead of raw text strings
+        drawBrickSymbol(ctx, b.symbolType, b.x + b.width / 2, b.y + b.height / 2);
       });
 
-      // 2. Draw Notion Document Ball
+      // 2. Draw Notion Document Ball (Frozen on victory)
       const ball = ballRef.current;
       if (state === 'playing') {
         ball.angle += ball.dx * 0.025;
+        ball.x += ball.dx;
+        ball.y += ball.dy;
+      }
+      
+      if (state === 'playing' || state === 'victory') {
         ctx.save();
         ctx.translate(ball.x, ball.y);
         ctx.rotate(ball.angle);
@@ -304,7 +372,7 @@ export const useGameLoop = (
         ctx.fillRect(-ball.r, -ball.r, ball.r * 2, ball.r * 2);
         ctx.strokeRect(-ball.r, -ball.r, ball.r * 2, ball.r * 2);
         
-        // Mini N inside
+        // Mini N
         ctx.fillStyle = '#111111';
         ctx.font = 'bold 11px system-ui, sans-serif';
         ctx.textAlign = 'center';
@@ -316,18 +384,33 @@ export const useGameLoop = (
       // 3. Draw Nappy (Paddle)
       const nappy = nappyRef.current;
       nappy.bounceTimer += 0.05;
-      let hoverOffset = Math.sin(nappy.bounceTimer) * 2.5;
       
+      let hoverOffset = 0;
+      let angleOffset = 0;
+
       if (state === 'victory') {
-        hoverOffset = Math.sin(nappy.bounceTimer * 3.5) * 8;
-        nappy.expression = 'happy';
+        // Victory state: Nappy wakes up, performing enthusiastic dance sequence
+        nappy.expression = 'victory';
+        
+        // Enthusiastic squash & stretch oscillating loop
+        nappy.squash = 1 + Math.sin(nappy.bounceTimer * 7.5) * 0.25;
+        nappy.stretch = 1 - Math.sin(nappy.bounceTimer * 7.5) * 0.25;
+        
+        // Bounce up and down
+        hoverOffset = Math.sin(nappy.bounceTimer * 5) * 12 - 8;
+        // Wiggle side to side
+        angleOffset = Math.sin(nappy.bounceTimer * 6) * 0.15;
       } else if (state === 'gameover') {
         hoverOffset = 0;
         nappy.expression = 'hit';
+      } else {
+        hoverOffset = Math.sin(nappy.bounceTimer) * 2.5;
       }
 
       ctx.save();
+      // Translate to Nappy center, rotate and scale
       ctx.translate(nappy.x + nappy.w/2, nappy.y + nappy.h/2 + hoverOffset);
+      ctx.rotate(angleOffset);
       ctx.scale(nappy.stretch, nappy.squash);
       ctx.translate(-(nappy.x + nappy.w/2), -(nappy.y + nappy.h/2));
 
@@ -345,49 +428,66 @@ export const useGameLoop = (
       ctx.strokeRect(nappy.x, nappy.y, nappy.w, nappy.h);
 
       // Ears
-      ctx.fillRect(nappy.x + 6, nappy.y - 8, 12, 8);
-      ctx.strokeRect(nappy.x + 6, nappy.y - 8, 12, 8);
-      ctx.fillRect(nappy.x + nappy.w - 18, nappy.y - 8, 12, 8);
-      ctx.strokeRect(nappy.x + nappy.w - 18, nappy.y - 8, 12, 8);
+      ctx.fillRect(nappy.x + 8, nappy.y - 8, 14, 8);
+      ctx.strokeRect(nappy.x + 8, nappy.y - 8, 14, 8);
+      ctx.fillRect(nappy.x + nappy.w - 22, nappy.y - 8, 14, 8);
+      ctx.strokeRect(nappy.x + nappy.w - 22, nappy.y - 8, 14, 8);
 
       // Black Sleep Mask
       ctx.fillStyle = "#111111";
-      ctx.fillRect(nappy.x + 12, nappy.y + 10, nappy.w - 24, 18);
+      if (nappy.expression === 'victory') {
+        // Sleep mask slides up on victory!
+        ctx.fillRect(nappy.x + 12, nappy.y - 6, nappy.w - 24, 18);
+      } else {
+        ctx.fillRect(nappy.x + 12, nappy.y + 10, nappy.w - 24, 18);
+      }
 
       // Eyes
       ctx.fillStyle = "#FFFFFF";
+      const eyeY = nappy.expression === 'victory' ? nappy.y + 16 : nappy.y + 17;
+      
       if (nappy.expression === 'neutral') {
-        ctx.fillRect(nappy.x + 20, nappy.y + 17, 8, 2.5);
-        ctx.fillRect(nappy.x + nappy.w - 28, nappy.y + 17, 8, 2.5);
+        ctx.fillRect(nappy.x + 22, eyeY, 10, 2.5);
+        ctx.fillRect(nappy.x + nappy.w - 32, eyeY, 10, 2.5);
       } else if (nappy.expression === 'hit') {
         ctx.strokeStyle = "#FFFFFF";
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
         // Left Eye X
-        ctx.moveTo(nappy.x + 20, nappy.y + 14); ctx.lineTo(nappy.x + 26, nappy.y + 20);
-        ctx.moveTo(nappy.x + 26, nappy.y + 14); ctx.lineTo(nappy.x + 20, nappy.y + 20);
+        ctx.moveTo(nappy.x + 22, eyeY - 3); ctx.lineTo(nappy.x + 30, eyeY + 3);
+        ctx.moveTo(nappy.x + 30, eyeY - 3); ctx.lineTo(nappy.x + 22, eyeY + 3);
         // Right Eye X
-        ctx.moveTo(nappy.x + nappy.w - 26, nappy.y + 14); ctx.lineTo(nappy.x + nappy.w - 20, nappy.y + 20);
-        ctx.moveTo(nappy.x + nappy.w - 20, nappy.y + 14); ctx.lineTo(nappy.x + nappy.w - 26, nappy.y + 20);
+        ctx.moveTo(nappy.x + nappy.w - 30, eyeY - 3); ctx.lineTo(nappy.x + nappy.w - 22, eyeY + 3);
+        ctx.moveTo(nappy.x + nappy.w - 22, eyeY - 3); ctx.lineTo(nappy.x + nappy.w - 30, eyeY + 3);
         ctx.stroke();
-      } else if (nappy.expression === 'happy') {
-        ctx.strokeStyle = "#FFFFFF";
-        ctx.lineWidth = 2;
+      } else if (nappy.expression === 'victory') {
+        // Eyes wide open celebrating!
         ctx.beginPath();
-        ctx.arc(nappy.x + 24, nappy.y + 18, 4, Math.PI, 0);
-        ctx.arc(nappy.x + nappy.w - 24, nappy.y + 18, 4, Math.PI, 0);
-        ctx.stroke();
-        
-        ctx.fillStyle = "#FFFFFF";
-        ctx.beginPath();
-        ctx.arc(nappy.x + nappy.w/2, nappy.y + 21, 3, 0, Math.PI);
+        ctx.arc(nappy.x + 26, eyeY, 6, 0, Math.PI * 2);
+        ctx.arc(nappy.x + nappy.w - 26, eyeY, 6, 0, Math.PI * 2);
         ctx.fill();
+        
+        // Pupils
+        ctx.fillStyle = '#111111';
+        ctx.beginPath();
+        ctx.arc(nappy.x + 26, eyeY, 2.5, 0, Math.PI * 2);
+        ctx.arc(nappy.x + nappy.w - 26, eyeY, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Happy mouth
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(nappy.x + nappy.w/2, nappy.y + 24, 4, 0, Math.PI);
+        ctx.stroke();
       }
       ctx.restore();
 
-      // Squash/Stretch decay
-      nappy.squash += (1 - nappy.squash) * 0.08;
-      nappy.stretch += (1 - nappy.stretch) * 0.08;
+      // Squash/Stretch decay in non-victory
+      if (state !== 'victory') {
+        nappy.squash += (1 - nappy.squash) * 0.08;
+        nappy.stretch += (1 - nappy.stretch) * 0.08;
+      }
 
       if (nappy.hitTimer > 0) {
         nappy.hitTimer--;
@@ -398,13 +498,15 @@ export const useGameLoop = (
 
       // 4. Update Game Physics
       if (state === 'playing') {
-        // Paddle movement
-        if (keysRef.current['KeyA'] || keysRef.current['ArrowLeft']) {
-          nappy.x -= PADDLE_SPEED;
-        } else if (keysRef.current['KeyD'] || keysRef.current['ArrowRight']) {
-          nappy.x += PADDLE_SPEED;
+        // Toggle input mode seamlessly
+        if (lastInputModeRef.current === 'keyboard') {
+          if (keysRef.current['KeyA'] || keysRef.current['ArrowLeft']) {
+            nappy.x -= PADDLE_SPEED;
+          } else if (keysRef.current['KeyD'] || keysRef.current['ArrowRight']) {
+            nappy.x += PADDLE_SPEED;
+          }
         } else {
-          // Track mouse
+          // Mouse Tracking mode
           const targetX = mouseXRef.current - nappy.w / 2;
           nappy.x += (targetX - nappy.x) * 0.25;
         }
@@ -412,10 +514,6 @@ export const useGameLoop = (
         // Clamp paddle position
         if (nappy.x < 10) nappy.x = 10;
         if (nappy.x + nappy.w > canvas.width - 10) nappy.x = canvas.width - nappy.w - 10;
-
-        // Ball movement
-        ball.x += ball.dx;
-        ball.y += ball.dy;
 
         // Wall collisions
         if (ball.x + ball.dx > canvas.width - ball.r || ball.x + ball.dx < ball.r) {

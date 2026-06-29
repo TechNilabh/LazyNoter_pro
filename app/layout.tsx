@@ -37,6 +37,9 @@ export default function RootLayout({
       lang="en"
       className={`${syne.variable} ${plusJakartaSans.variable} ${jetBrainsMono.variable} h-full antialiased`}
     >
+      <head>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" />
+      </head>
       <body className="min-h-full flex flex-col bg-[#F9F9F7]">
         {/* Global Navbar */}
         <Navbar />

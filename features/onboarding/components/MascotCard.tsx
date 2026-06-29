@@ -76,8 +76,8 @@ export const MascotCard: React.FC<MascotCardProps> = ({
       <div
         className={`w-full aspect-square border-b-[2.5px] border-[#111111] rounded-md mb-4 flex items-center justify-center overflow-hidden relative ${
           id === 'nappy' ? 'bg-[#eaedff]' : ''
-        } ${id === 'wakey' ? 'bg-[#e0f2fe]' : ''} ${
-          id === 'drowsy' ? 'bg-[#e0e7ff]' : ''
+        } ${id === 'wakey' ? 'bg-[#fffbeb]' : ''} ${
+          id === 'drowsy' ? 'bg-[#eff6ff]' : ''
         }`}
       >
         {/* Nappy (Purple Mascot) */}
@@ -115,7 +115,7 @@ export const MascotCard: React.FC<MascotCardProps> = ({
           </div>
         )}
 
-        {/* Wakey (Electric Blue with Antennae & Sparkles) */}
+        {/* Wakey (Vibrant Cyber Mustard Yellow Mascot - Restored) */}
         {id === 'wakey' && (
           <div className="relative w-28 h-28 flex items-center justify-center">
             <AnimatePresence>
@@ -125,17 +125,17 @@ export const MascotCard: React.FC<MascotCardProps> = ({
                     initial={{ scale: 0, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0, opacity: 0 }}
-                    className="absolute top-2 left-2 text-[#FFB000]"
+                    className="absolute top-2 left-2 text-[#6366F1]"
                   >
-                    <Sparkles className="w-4 h-4 fill-[#FFB000]" />
+                    <Sparkles className="w-4 h-4 fill-[#6366F1]" />
                   </motion.div>
                   <motion.div
                     initial={{ scale: 0, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0, opacity: 0 }}
-                    className="absolute bottom-2 right-2 text-[#FFB000]"
+                    className="absolute bottom-2 right-2 text-[#6366F1]"
                   >
-                    <Sparkles className="w-4 h-4 fill-[#FFB000]" />
+                    <Sparkles className="w-4 h-4 fill-[#6366F1]" />
                   </motion.div>
                 </>
               )}
@@ -143,19 +143,19 @@ export const MascotCard: React.FC<MascotCardProps> = ({
 
             <motion.div
               animate={isHovered ? wakeyVibrate : {}}
-              className="w-20 h-20 bg-[#3b82f6] border-[2.5px] border-[#111111] rounded-xl relative flex flex-col items-center shadow-[4px_4px_0px_#111111]"
+              className="w-20 h-20 bg-[#FFB000] border-[2.5px] border-[#111111] rounded-xl relative flex flex-col items-center shadow-[4px_4px_0px_#111111]"
             >
-              {/* Alert Antennae (User Override - Electric Blue with Alert Antennae) */}
+              {/* Alert Antennae */}
               <div className="absolute -top-4 left-3 w-1.5 h-4 bg-[#111111] rounded-full">
-                <div className="absolute -top-1.5 -left-1 w-3 h-3 bg-[#FFB000] rounded-full border border-[#111111]"></div>
+                <div className="absolute -top-1.5 -left-1 w-3 h-3 bg-[#6366F1] rounded-full border border-[#111111]"></div>
               </div>
               <div className="absolute -top-4 right-3 w-1.5 h-4 bg-[#111111] rounded-full">
-                <div className="absolute -top-1.5 -left-1 w-3 h-3 bg-[#FFB000] rounded-full border border-[#111111]"></div>
+                <div className="absolute -top-1.5 -left-1 w-3 h-3 bg-[#6366F1] rounded-full border border-[#111111]"></div>
               </div>
 
               {/* Ears */}
-              <div className="absolute -top-2.5 -left-1 w-6 h-5 bg-[#3b82f6] border-[2.5px] border-[#111111] rounded-lg"></div>
-              <div className="absolute -top-2.5 -right-1 w-6 h-5 bg-[#3b82f6] border-[2.5px] border-[#111111] rounded-lg"></div>
+              <div className="absolute -top-2.5 -left-1 w-6 h-5 bg-[#FFB000] border-[2.5px] border-[#111111] rounded-lg"></div>
+              <div className="absolute -top-2.5 -right-1 w-6 h-5 bg-[#FFB000] border-[2.5px] border-[#111111] rounded-lg"></div>
 
               {/* Visor */}
               <div className="w-full h-6 bg-[#111111] mt-3.5 flex items-center justify-center gap-3">
@@ -170,7 +170,7 @@ export const MascotCard: React.FC<MascotCardProps> = ({
           </div>
         )}
 
-        {/* Drowsy (Blue Mascot with expanding bubble) */}
+        {/* Drowsy (True Deep Blue Mascot - Restored) */}
         {id === 'drowsy' && (
           <div className="relative w-28 h-28 flex items-center justify-center">
             <motion.div
@@ -189,10 +189,10 @@ export const MascotCard: React.FC<MascotCardProps> = ({
             <motion.div
               animate={isHovered ? { rotate: [0, -5, 5, 0] } : {}}
               transition={{ duration: 0.5 }}
-              className="w-20 h-20 bg-[#1E40AF] border-[2.5px] border-[#111111] rounded-xl relative flex flex-col items-center shadow-[4px_4px_0px_#111111]"
+              className="w-20 h-20 bg-[#1E3A8A] border-[2.5px] border-[#111111] rounded-xl relative flex flex-col items-center shadow-[4px_4px_0px_#111111]"
             >
-              <div className="absolute -top-2.5 -left-1 w-6 h-5 bg-[#1E40AF] border-[2.5px] border-[#111111] rounded-lg"></div>
-              <div className="absolute -top-2.5 -right-1 w-6 h-5 bg-[#1E40AF] border-[2.5px] border-[#111111] rounded-lg"></div>
+              <div className="absolute -top-2.5 -left-1 w-6 h-5 bg-[#1E3A8A] border-[2.5px] border-[#111111] rounded-lg"></div>
+              <div className="absolute -top-2.5 -right-1 w-6 h-5 bg-[#1E3A8A] border-[2.5px] border-[#111111] rounded-lg"></div>
               <div className="w-full h-6 bg-[#111111] mt-3.5 flex items-center justify-center gap-3">
                 <div className="w-3 h-1 bg-white/20 rounded-full"></div>
                 <div className="w-3 h-1 bg-white/20 rounded-full"></div>
@@ -202,10 +202,11 @@ export const MascotCard: React.FC<MascotCardProps> = ({
         )}
       </div>
 
+      {/* Info */}
       <h3 className="font-headline text-sm font-extrabold text-[#111111] mb-1">
         {title}
       </h3>
-      <p className="font-body text-[11px] text-[#494454] leading-tight">
+      <p className="font-body text-[11px] text-[#494454] leading-tight font-semibold">
         {description}
       </p>
     </div>

@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Cloud, Check, CheckCircle2 } from 'lucide-react';
+import { Cloud, Check, CheckCircle2, Monitor, Video, Mic, Plus } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 
@@ -16,12 +16,10 @@ export default function HowTo() {
   const [isDancing, setIsDancing] = useState(false);
 
   const trackerRef = useRef<HTMLDivElement>(null);
-  const zzzContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setIsClient(true);
     
-    // Mouse Move listener for eye tracking
     const handleMouseMove = (e: MouseEvent) => {
       setMousePos({ x: e.clientX, y: e.clientY });
     };
@@ -32,7 +30,6 @@ export default function HowTo() {
     };
   }, []);
 
-  // Calculate eye offsets for Step 1
   const getEyeOffset = () => {
     if (!isClient || !trackerRef.current) return { x: 0, y: 0 };
     const rect = trackerRef.current.getBoundingClientRect();
@@ -58,22 +55,20 @@ export default function HowTo() {
     const interval = setInterval(() => {
       const newZzz = {
         id: zzzId,
-        x: Math.random() * 20 + 5,
-        y: 10,
+        x: Math.random() * 15 + 10,
+        y: -10,
       };
       setZzzList((prev) => [...prev, newZzz]);
       setZzzId((id) => id + 1);
 
-      // Clean up particle
       setTimeout(() => {
         setZzzList((prev) => prev.filter((z) => z.id !== newZzz.id));
       }, 2500);
-    }, 1300);
+    }, 1200);
 
     return () => clearInterval(interval);
   }, [isClient, isNapping, zzzId]);
 
-  // Audio Playback
   const playStepSound = (type: 'POP' | 'SELECT') => {
     try {
       const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
@@ -105,32 +100,32 @@ export default function HowTo() {
     <div className="max-w-7xl mx-auto px-6 py-12 md:py-24">
       
       {/* Header */}
-      <header className="mb-16 text-center">
-        <h1 className="font-headline text-4xl md:text-5xl lg:text-6xl text-[#111111] mb-6 leading-none uppercase">
-          Master the Art of <br />
-          <span className="text-white bg-[#6366F1] px-4 py-1.5 inline-block -rotate-1 shadow-[6px_6px_0px_#111111] border-[2.5px] border-[#111111] rounded-sm">
-            Productive Procrastination.
+      <header className="mb-20 text-center">
+        <h1 className="font-headline text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tighter text-[#111111] uppercase leading-[0.95] mb-8">
+          MASTER THE ART OF <br />
+          <span className="text-[#F9F9F7] bg-[#6366F1] px-6 py-2 inline-block -rotate-1 shadow-[5px_5px_0px_#111111] border-[2.5px] border-[#111111] rounded-sm">
+            PRODUCTIVE PROCRASTINATION.
           </span>
         </h1>
-        <p className="font-body text-base md:text-lg text-[#494454] max-w-2xl mx-auto mt-8 leading-relaxed">
+        <p className="font-body text-base md:text-lg text-[#494454] max-w-2xl mx-auto mt-8 leading-relaxed font-semibold">
           Stop stressing over meeting notes. LazyNoter handles the heavy lifting while you focus on... well, whatever else you'd rather be doing.
         </p>
       </header>
 
       {/* 3 Columns grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 items-stretch">
         
         {/* Step 1: Install & Sync */}
         <div className="flex flex-col gap-6">
           <div className="flex items-start gap-4">
             <span className="font-headline text-5xl text-[#6366F1] font-extrabold leading-none">01</span>
             <div>
-              <h2 className="font-headline text-lg text-[#111111] uppercase tracking-wide">Install &amp; Sync</h2>
-              <p className="font-body text-xs text-[#494454]">Add the extension and sign in. It takes seconds.</p>
+              <h2 className="font-headline text-lg text-[#111111] uppercase tracking-wide font-extrabold">Install &amp; Sync</h2>
+              <p className="font-body text-xs text-[#494454] font-medium">Add the extension and sign in. It takes seconds.</p>
             </div>
           </div>
           
-          <div className="relative border-[2.5px] border-[#111111] shadow-[4px_4px_0px_#111111] rounded-xl bg-white p-6 min-h-[380px] overflow-hidden flex flex-col justify-between">
+          <div className="relative border-[2.5px] border-[#111111] shadow-[4px_4px_0px_#111111] rounded-xl bg-white p-6 h-[400px] overflow-hidden flex flex-col justify-between">
             <div className="w-full h-full border-[2px] border-[#111111] bg-white rounded-md flex flex-col overflow-hidden">
               {/* Browser Bar */}
               <div className="h-8 bg-[#E2E8F0] border-b-[2px] border-[#111111] flex items-center px-3 gap-1.5">
@@ -156,12 +151,11 @@ export default function HowTo() {
                 </div>
                 
                 {/* Interactive Mascot */}
-                <div ref={trackerRef} id="nappy-tracker" className="absolute bottom-[-16px] right-4">
+                <div ref={trackerRef} id="nappy-tracker" className="absolute bottom-[-10px] right-4">
                   <div className="w-[75px] h-[65px] bg-[#6366F1] border-[2.5px] border-[#111111] rounded-xl shadow-[3px_3px_0_0_#111111] relative flex flex-col items-center justify-center overflow-visible">
                     <div className="w-5 h-4 bg-[#6366F1] border-[2.5px] border-[#111111] rounded-t-lg absolute top-[-10px] left-2"></div>
                     <div className="w-5 h-4 bg-[#6366F1] border-[2.5px] border-[#111111] rounded-t-lg absolute top-[-10px] right-2"></div>
                     <div className="w-full h-5 bg-[#111111] mt-1 flex items-center justify-center gap-2.5 overflow-hidden">
-                      {/* Pupils follow cursor */}
                       <div className="w-4 h-4 bg-white rounded-full flex items-center justify-center">
                         <div
                           style={{ transform: `translate(${eyeOffset.x}px, ${eyeOffset.y}px)` }}
@@ -175,9 +169,6 @@ export default function HowTo() {
                         />
                       </div>
                     </div>
-                  </div>
-                  <div className="border-[1.5px] border-[#111111] absolute top-[-42px] left-[-46px] bg-white px-2 py-0.5 font-mono text-[8px] font-bold -rotate-6 shadow-[2px_2px_0px_#111111] rounded whitespace-nowrap z-20">
-                    Click this!
                   </div>
                 </div>
               </div>
@@ -185,98 +176,123 @@ export default function HowTo() {
           </div>
         </div>
 
-        {/* Step 2: Join & Sleep */}
+        {/* Step 2: Join & Sleep (High-Contrast Horizontal Monitor Layout) */}
         <div className="flex flex-col gap-6">
           <div className="flex items-start gap-4">
             <span className="font-headline text-5xl text-[#FFB000] font-extrabold leading-none">02</span>
             <div>
-              <h2 className="font-headline text-lg text-[#111111] uppercase tracking-wide">Join &amp; Sleep</h2>
-              <p className="font-body text-xs text-[#494454]">Open Google Meet. Nappy handles the transcript.</p>
+              <h2 className="font-headline text-lg text-[#111111] uppercase tracking-wide font-extrabold">Join &amp; Sleep</h2>
+              <p className="font-body text-xs text-[#494454] font-medium">Open Google Meet. Nappy handles the transcript.</p>
             </div>
           </div>
 
-          <div className="relative border-[2.5px] border-[#111111] shadow-[4px_4px_0px_#111111] rounded-xl bg-white p-6 min-h-[380px] overflow-hidden flex flex-col justify-between">
-            <div className="w-full h-full border-[2px] border-[#111111] bg-[#111111] rounded-md flex flex-col overflow-hidden">
-              <div className="flex-grow flex relative overflow-visible">
-                {/* Meeting Grid */}
-                <div className="flex-grow grid grid-cols-2 gap-1.5 p-2">
-                  <div className="bg-[#1E293B] rounded flex items-center justify-center">
-                    <span className="material-symbols-outlined text-3xl text-slate-600">account_circle</span>
+          <div className="relative border-[2.5px] border-[#111111] shadow-[4px_4px_0px_#111111] rounded-xl bg-white p-6 h-[400px] overflow-visible flex flex-col justify-center">
+            {/* Horizontal Dark Monitor Frame Layout */}
+            <div className="relative w-full h-[220px] border-[3px] border-[#111111] bg-[#111111] rounded-lg shadow-[3px_3px_0px_#111111] flex flex-col justify-between overflow-visible">
+              
+              {/* Top Bar */}
+              <div className="h-7 bg-[#1E293B] border-b-[2px] border-[#111111] px-3 flex items-center justify-between">
+                <span className="text-[9px] font-mono font-bold text-white/55">GOOGLE MEET: SYNCHRONIZING...</span>
+                <div className="flex gap-1.5">
+                  <div className="w-2 h-2 rounded-full bg-red-500"></div>
+                  <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                </div>
+              </div>
+
+              {/* Main Monitor Screen Area */}
+              <div className="flex-grow flex p-3 gap-2 justify-between items-stretch">
+                {/* Simulated Video Call Feeds */}
+                <div className="flex-grow grid grid-cols-2 gap-2">
+                  <div className="bg-[#0F172A] rounded border border-[#111111] flex items-center justify-center relative overflow-hidden">
+                    <Video className="w-6 h-6 text-white/20" />
+                    <span className="absolute bottom-1 left-1.5 font-mono text-[7px] text-white/60">Speaker 1</span>
                   </div>
-                  <div className="bg-[#1E293B] rounded flex items-center justify-center">
-                    <span className="material-symbols-outlined text-3xl text-slate-600">account_circle</span>
+                  <div className="bg-[#0F172A] rounded border border-[#111111] flex items-center justify-center relative overflow-hidden">
+                    <Mic className="w-6 h-6 text-white/20" />
+                    <span className="absolute bottom-1 left-1.5 font-mono text-[7px] text-white/60">Speaker 2</span>
                   </div>
                 </div>
                 
-                {/* Meet Side Panel */}
-                <div className="w-14 bg-white border-l-[2px] border-[#111111] p-1.5 flex flex-col gap-1 relative overflow-visible">
-                  <div className="h-1.5 bg-[#6366F1] w-full"></div>
-                  <div className="flex flex-col gap-1 opacity-20">
-                    <div className="h-1 bg-slate-200 w-full"></div>
-                    <div className="h-1 bg-slate-200 w-4/5"></div>
-                    <div className="h-1 bg-slate-200 w-5/6"></div>
-                  </div>
-                  
-                  {/* Sleeping Mascot Widget */}
-                  <div
-                    id="sleeping-nappy"
-                    onMouseEnter={() => {
-                      setIsNapping(false);
-                      playStepSound('POP');
-                    }}
-                    onMouseLeave={() => setIsNapping(true)}
-                    className="absolute top-1/3 left-[-36px] cursor-pointer z-20"
-                  >
-                    <div className="w-[55px] h-[48px] bg-[#6366F1] border-[2px] border-[#111111] rounded-lg shadow-[2.5px_2.5px_0_0_#111111] relative flex flex-col items-center justify-center">
-                      <div className="w-3.5 h-3 bg-[#6366F1] border-[2px] border-[#111111] rounded-t-md absolute top-[-7px] left-1.5"></div>
-                      <div className="w-3.5 h-3 bg-[#6366F1] border-[2px] border-[#111111] rounded-t-md absolute top-[-7px] right-1.5"></div>
-                      <div className="w-full h-4 bg-[#111111] mt-1 flex items-center justify-center gap-1.5 overflow-hidden">
-                        {isNapping ? (
-                          <>
-                            {/* Slits */}
-                            <div className="w-3.5 h-[1.5px] bg-white/40"></div>
-                            <div className="w-3.5 h-[1.5px] bg-white/40"></div>
-                          </>
-                        ) : (
-                          <>
-                            {/* Open */}
-                            <div className="w-2.5 h-2.5 bg-white rounded-full flex items-center justify-center">
-                              <div className="w-1.5 h-1.5 bg-[#111111] rounded-full"></div>
-                            </div>
-                            <div className="w-2.5 h-2.5 bg-white rounded-full flex items-center justify-center">
-                              <div className="w-1.5 h-1.5 bg-[#111111] rounded-full"></div>
-                            </div>
-                          </>
-                        )}
-                      </div>
-                      
-                      {/* Zzz Emitter */}
-                      <div ref={zzzContainerRef} className="absolute top-[-12px] right-[-4px] w-6 h-6 pointer-events-none">
-                        <AnimatePresence>
-                          {isNapping && zzzList.map((z) => (
-                            <motion.span
-                              key={z.id}
-                              initial={{ opacity: 0, scale: 0.5, y: z.y, x: z.x }}
-                              animate={{ opacity: [0, 1, 0], scale: 1.2, y: z.y - 30, x: z.x + 10 }}
-                              exit={{ opacity: 0 }}
-                              transition={{ duration: 2.2, ease: 'easeOut' }}
-                              className="absolute font-headline text-[9px] font-bold text-[#6366F1]"
-                            >
-                              Z
-                            </motion.span>
-                          ))}
-                        </AnimatePresence>
-                      </div>
-                    </div>
-                  </div>
+                {/* Right side panel inside monitor */}
+                <div className="w-20 bg-[#1E293B] rounded border border-[#111111] p-1.5 flex flex-col gap-1.5">
+                  <div className="h-2 bg-[#6366F1] rounded-sm w-full"></div>
+                  <div className="h-1.5 bg-white/10 rounded-sm w-4/5"></div>
+                  <div className="h-1.5 bg-white/10 rounded-sm w-3/4"></div>
+                  <div className="h-1.5 bg-white/10 rounded-sm w-5/6"></div>
                 </div>
               </div>
-              
-              {/* Meet Bottom Bar */}
-              <div className="h-8 bg-[#0F172A] border-t-[2px] border-[#111111] flex justify-center items-center gap-3">
-                <div className="w-4 h-4 rounded-full bg-red-500 border border-white/80"></div>
-                <div className="w-4 h-4 rounded-full bg-slate-700 border border-white/80"></div>
+
+              {/* Monitor Bottom Controls */}
+              <div className="h-8 bg-[#1E293B] border-t-[2px] border-[#111111] flex items-center justify-center gap-4">
+                <div className="w-5 h-5 rounded-full bg-red-600/20 border border-red-600 flex items-center justify-center">
+                  <div className="w-2 h-2 rounded-full bg-red-600"></div>
+                </div>
+                <div className="w-5 h-5 rounded-full bg-white/10 border border-white/25"></div>
               </div>
+
+              {/* Nappy Sitting Over the Right Edge of the Monitor */}
+              <motion.div
+                animate={{
+                  y: [0, -4, 0],
+                  scaleY: [1, 1.03, 1]
+                }}
+                transition={{
+                  duration: 2.5,
+                  repeat: Infinity,
+                  ease: 'easeInOut'
+                }}
+                onMouseEnter={() => {
+                  setIsNapping(false);
+                  playStepSound('POP');
+                }}
+                onMouseLeave={() => setIsNapping(true)}
+                className="absolute right-[-14px] top-[20%] cursor-pointer z-30 flex flex-col items-center"
+              >
+                {/* Nappy Body */}
+                <div className="w-[64px] h-[55px] bg-[#6366F1] border-[2.5px] border-[#111111] rounded-lg shadow-[3px_3px_0_0_#111111] relative flex flex-col items-center justify-center">
+                  {/* Ears */}
+                  <div className="w-4 h-3 bg-[#6366F1] border-[2.5px] border-[#111111] rounded-t-md absolute top-[-6.5px] left-1"></div>
+                  <div className="w-4 h-3 bg-[#6366F1] border-[2.5px] border-[#111111] rounded-t-md absolute top-[-6.5px] right-1"></div>
+                  
+                  {/* Sleeping Visor */}
+                  <div className="w-full h-4.5 bg-[#111111] mt-1 flex items-center justify-center gap-1.5 overflow-hidden">
+                    {isNapping ? (
+                      <>
+                        <div className="w-3.5 h-[1.5px] bg-white/40"></div>
+                        <div className="w-3.5 h-[1.5px] bg-white/40"></div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="w-2.5 h-2.5 bg-white rounded-full flex items-center justify-center">
+                          <div className="w-1.2 h-1.2 bg-[#111111] rounded-full"></div>
+                        </div>
+                        <div className="w-2.5 h-2.5 bg-white rounded-full flex items-center justify-center">
+                          <div className="w-1.2 h-1.2 bg-[#111111] rounded-full"></div>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                  
+                  {/* Zzz Emitter */}
+                  <div className="absolute top-[-15px] right-[-6px] w-6 h-6 pointer-events-none">
+                    <AnimatePresence>
+                      {isNapping && zzzList.map((z) => (
+                        <motion.span
+                          key={z.id}
+                          initial={{ opacity: 0, scale: 0.5, y: z.y, x: z.x }}
+                          animate={{ opacity: [0, 1, 0], scale: 1.2, y: z.y - 32, x: z.x + 8 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 2.2, ease: 'easeOut' }}
+                          className="absolute font-headline text-[9px] font-bold text-[#6366F1]"
+                        >
+                          Z
+                        </motion.span>
+                      ))}
+                    </AnimatePresence>
+                  </div>
+                </div>
+              </motion.div>
+
             </div>
           </div>
         </div>
@@ -286,8 +302,8 @@ export default function HowTo() {
           <div className="flex items-start gap-4">
             <span className="font-headline text-5xl text-[#EF4444] font-extrabold leading-none">03</span>
             <div>
-              <h2 className="font-headline text-lg text-[#111111] uppercase tracking-wide">Check Notion</h2>
-              <p className="font-body text-xs text-[#494454]">Your meeting summary is waiting. No work required.</p>
+              <h2 className="font-headline text-lg text-[#111111] uppercase tracking-wide font-extrabold">Check Notion</h2>
+              <p className="font-body text-xs text-[#494454] font-medium">Your meeting summary is waiting. No work required.</p>
             </div>
           </div>
 
@@ -298,7 +314,7 @@ export default function HowTo() {
               playStepSound('SELECT');
             }}
             onMouseLeave={() => setIsDancing(false)}
-            className="relative border-[2.5px] border-[#111111] shadow-[4px_4px_0px_#111111] rounded-xl bg-white p-6 min-h-[380px] overflow-hidden flex flex-col justify-between cursor-pointer"
+            className="relative border-[2.5px] border-[#111111] shadow-[4px_4px_0px_#111111] rounded-xl bg-white p-6 h-[400px] overflow-hidden flex flex-col justify-between cursor-pointer"
           >
             <div className="w-full h-full border-[2px] border-[#111111] bg-white rounded-md flex flex-col p-4 relative">
               <div className="flex items-center gap-2 mb-4">
@@ -333,7 +349,6 @@ export default function HowTo() {
                   <div className="w-5 h-4 bg-[#6366F1] border-[2.5px] border-[#111111] rounded-t-lg absolute top-[-10px] left-2"></div>
                   <div className="w-5 h-4 bg-[#6366F1] border-[2.5px] border-[#111111] rounded-t-lg absolute top-[-10px] right-2"></div>
                   <div className="w-full h-5 bg-[#111111] mt-1 flex items-center justify-center gap-2 overflow-hidden">
-                    {/* Smiling round eyes */}
                     <div className="w-3.5 h-3.5 bg-white border border-[#111111] rounded-full flex items-center justify-center">
                       <div className="w-2 h-2 bg-[#111111] rounded-full" />
                     </div>
@@ -341,7 +356,6 @@ export default function HowTo() {
                       <div className="w-2 h-2 bg-[#111111] rounded-full" />
                     </div>
                   </div>
-                  {/* Small Green Checkmark Tag */}
                   <div className="border-[1.5px] border-[#111111] absolute bottom-[-4px] left-[-4px] bg-[#22C55E] text-white w-5 h-5 rounded flex items-center justify-center shadow-[1.5px_1.5px_0_0_#111111] -rotate-12">
                     <Check className="w-3 h-3 stroke-[3]" />
                   </div>
