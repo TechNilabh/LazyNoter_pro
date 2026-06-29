@@ -1,0 +1,452 @@
+<!DOCTYPE html><html class="scroll-smooth" lang="en" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>LazyNoter - Sign Up</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@700&amp;family=Syne:wght@700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        .retro-shadow {
+            box-shadow: 4px 4px 0px 0px rgba(15, 23, 42, 1);
+        }
+        
+        .retro-shadow-hover:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px 0px rgba(15, 23, 42, 1);
+        }
+        
+        .retro-shadow-active:active {
+            transform: translate(0px, 0px);
+            box-shadow: 0px 0px 0px 0px rgba(15, 23, 42, 1);
+        }
+
+        .hard-shadow {
+            box-shadow: 4px 4px 0px 0px #0F172A;
+        }
+
+        .hard-shadow-hover:hover {
+            box-shadow: 6px 6px 0px 0px #111111;
+            transform: translate(-2px, -2px);
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(2deg); }
+        }
+
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes blink {
+            0%, 90%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.1); }
+        }
+
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .animate-spin-gear {
+            animation: spin-slow 8s linear infinite;
+        }
+
+        .animate-blink {
+            animation: blink 0.2s ease-in-out;
+        }
+
+        .font-syne { font-family: 'Syne', sans-serif; }
+        
+        .retro-border {
+            border: 2px solid #0F172A;
+        }
+        
+        .thick-border {
+            border: 2.5px solid #111111;
+        }
+
+        /* Smooth tracking for the body */
+        #mascot-body-wrapper {
+            transition: transform 0.15s ease-out;
+        }
+
+        .mascot-pupil {
+            transition: transform 0.1s ease-out;
+            transform-origin: center center;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-error-container": "#93000a",
+                        "on-tertiary": "#ffffff",
+                        "inverse-primary": "#d0bcff",
+                        "cream-canvas": "#FAF9F6",
+                        "tertiary-fixed": "#ffdcbb",
+                        "on-secondary-fixed-variant": "#7a3000",
+                        "inverse-surface": "#283044",
+                        "surface-tint": "#6d3bd7",
+                        "background": "#faf8ff",
+                        "cyber-coral-orange": "#FF6B00",
+                        "outline": "#7b7486",
+                        "obsidian-slate": "#0F172A",
+                        "slate-obsidian": "#0F172A",
+                        "tertiary": "#855000",
+                        "inverse-on-surface": "#eef0ff",
+                        "secondary": "#a04100",
+                        "on-secondary-fixed": "#351000",
+                        "secondary-container": "#fe6b00",
+                        "surface-variant": "#dae2fd",
+                        "on-tertiary-container": "#fffbff",
+                        "surface-container-high": "#e2e7ff",
+                        "on-secondary-container": "#572000",
+                        "surface-browser": "#FFFFFF",
+                        "surface-container-lowest": "#ffffff",
+                        "browser-chrome": "#E2E8F0",
+                        "on-primary-container": "#fffbff",
+                        "on-background": "#131b2e",
+                        "on-secondary": "#ffffff",
+                        "surface-container": "#eaedff",
+                        "primary-fixed": "#e9ddff",
+                        "on-primary-fixed-variant": "#5516be",
+                        "error-container": "#ffdad6",
+                        "primary-container": "#8455ef",
+                        "secondary-fixed-dim": "#ffb693",
+                        "on-primary": "#ffffff",
+                        "surface-container-highest": "#dae2fd",
+                        "surface": "#faf8ff",
+                        "on-surface-variant": "#494454",
+                        "surface-dim": "#d2d9f4",
+                        "on-primary-fixed": "#23005c",
+                        "tertiary-container": "#a76500",
+                        "outline-variant": "#cbc3d7",
+                        "on-error": "#ffffff",
+                        "tertiary-fixed-dim": "#ffb869",
+                        "primary-fixed-dim": "#d0bcff",
+                        "on-surface": "#131b2e",
+                        "primary": "#6b38d4",
+                        "on-tertiary-fixed-variant": "#673d00",
+                        "surface-bright": "#faf8ff",
+                        "on-tertiary-fixed": "#2c1700",
+                        "soft-electric-violet": "#8B5CF6",
+                        "error": "#ba1a1a",
+                        "surface-container-low": "#f2f3ff",
+                        "secondary-fixed": "#ffdbcc"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "md": "24px",
+                        "xl": "64px",
+                        "xs": "8px",
+                        "base": "4px",
+                        "lg": "40px",
+                        "container-max": "1280px",
+                        "sm": "16px",
+                        "margin-desktop": "64px",
+                        "margin-mobile": "20px",
+                        "gutter": "24px",
+                        "section-gap": "120px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Syne"],
+                        "body-lg": ["Plus Jakarta Sans"],
+                        "display": ["Plus Jakarta Sans"],
+                        "headline-md": ["Syne"],
+                        "body-md": ["Plus Jakarta Sans"],
+                        "display-mobile": ["Plus Jakarta Sans"],
+                        "label-caps": ["JetBrains Mono"],
+                        "label-bold": ["Plus Jakarta Sans"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.01em", "fontWeight": "800" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "500" }],
+                        "display": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+                        "headline-md": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "display-mobile": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+                        "label-caps": ["12px", { "lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "700" }],
+                        "label-bold": ["14px", {"lineHeight": "20px", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-cream-canvas text-obsidian-slate selection:bg-soft-electric-violet selection:text-white overflow-x-hidden">
+<!-- TopNavBar -->
+<nav class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop py-4 bg-background border-b-2 border-slate-obsidian shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+<div class="flex items-center gap-2">
+<div class="flex items-center justify-center w-10 h-10 bg-primary-container retro-border hard-shadow">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: &quot;FILL&quot; 1;">cloud_queue</span>
+</div>
+<span class="font-headline-md text-headline-md text-primary font-extrabold tracking-tighter">LazyNoter</span>
+</div>
+<div class="hidden md:flex items-center gap-8 font-body-md text-body-md">
+<a class="text-on-surface-variant hover:text-primary transition-all duration-100" href="#">How-to</a>
+<a class="text-on-surface-variant hover:text-primary transition-all duration-100" href="#"><br></a>
+<a class="text-on-surface-variant hover:text-primary transition-all duration-100" href="#">About</a>
+</div>
+<div class="flex items-center gap-4">
+<a class="flex items-center justify-center w-10 h-10 retro-border hard-shadow hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transition-all bg-white overflow-hidden" href="/login">
+<img alt="User" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AP1WRLstebKR8BaT39beyAuCuRKY4WMDdcK3G1REGB_Sh1rh6A07kRwTkv9pfnm19Gk_Bpshj4MNeTUSva_1DmplkBdRVwPqBV1Lp4uB7Vz_h-dRChhJd_5UyQ40oGw41wyjXh29Hu5cibj2UOoi-CYBZh9vBvc7Y-b50MaMtcSuUXXJf_D9MR-OVQKapV2pJ6Hjj6t0gHvKaXh_6n2hI1_pRDTfvuy19ltytoiL4C4bWxnOuB0mx4Mp62ZZ-d4">
+</a>
+<button class="bg-primary-container text-white px-6 py-2 font-label-bold text-label-bold retro-border hard-shadow hard-shadow-hover transition-all duration-100">
+            Add to Chrome
+        </button>
+</div>
+</nav>
+<main class="min-h-[calc(100vh-74px)] pt-20 flex flex-col md:flex-row items-stretch">
+<!-- Left Column: Login Form -->
+<section class="flex-1 bg-cream-canvas flex flex-col items-center justify-center p-md md:p-xl border-t-4 md:border-t-0 md:border-r-4 border-obsidian-slate">
+<div class="w-full max-w-sm">
+<div class="mb-lg">
+<h1 class="font-syne text-display-mobile md:text-headline-md text-obsidian-slate mb-xs uppercase">Create your account</h1>
+<p class="font-body-md text-body-md text-obsidian-slate/60">Log in to sync your napping brain to your second brain.</p>
+</div>
+<div class="space-y-sm">
+<!-- Google Auth -->
+<button class="w-full bg-white border-2 border-obsidian-slate py-3 px-md flex items-center justify-center gap-sm retro-shadow retro-shadow-hover retro-shadow-active transition-all group">
+<svg class="w-5 h-5" viewBox="0 0 24 24">
+<path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path>
+<path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path>
+<path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"></path>
+<path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"></path>
+</svg>
+<span class="font-label-caps text-label-caps text-obsidian-slate">Continue with Google</span>
+</button>
+<!-- GitHub Auth -->
+<button class="w-full bg-white border-2 border-obsidian-slate py-3 px-md flex items-center justify-center gap-sm retro-shadow retro-shadow-hover retro-shadow-active transition-all group">
+<svg class="w-5 h-5 fill-obsidian-slate" viewBox="0 0 24 24">
+<path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22v3.293c0 .319.192.694.805.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path>
+</svg>
+<span class="font-label-caps text-label-caps text-obsidian-slate">Continue with GitHub</span>
+</button>
+<!-- Facebook Auth -->
+<button class="w-full bg-white border-2 border-obsidian-slate py-3 px-md flex items-center justify-center gap-sm retro-shadow retro-shadow-hover retro-shadow-active transition-all group">
+<svg class="w-5 h-5 fill-[#1877F2]" viewBox="0 0 24 24">
+<path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"></path>
+</svg>
+<span class="font-label-caps text-label-caps text-obsidian-slate">Continue with Facebook</span>
+</button>
+<div class="flex items-center gap-sm py-2">
+<div class="h-[2px] flex-1 bg-obsidian-slate/10"></div>
+<span class="font-label-caps text-label-caps text-obsidian-slate/40">OR</span>
+<div class="h-[2px] flex-1 bg-obsidian-slate/10"></div>
+</div>
+<form class="space-y-sm" onsubmit="event.preventDefault()">
+<div class="space-y-xs">
+<label class="font-label-caps text-label-caps text-obsidian-slate/80 px-base">Full Name</label>
+<input class="w-full bg-white border-2 border-obsidian-slate p-sm font-body-md text-obsidian-slate placeholder:text-obsidian-slate/30 focus:outline-none focus:retro-shadow transition-shadow" placeholder="John Doe" type="text">
+</div>
+<div class="space-y-xs">
+<label class="font-label-caps text-label-caps text-obsidian-slate/80 px-base">Email Address</label>
+<input class="w-full bg-white border-2 border-obsidian-slate p-sm font-body-md text-obsidian-slate placeholder:text-obsidian-slate/30 focus:outline-none focus:retro-shadow transition-shadow" placeholder="you@example.com" type="email">
+</div>
+<div class="space-y-xs">
+<div class="flex justify-between items-center">
+<label class="font-label-caps text-label-caps text-obsidian-slate/80 px-base">Password</label>
+<a class="font-label-caps text-label-caps text-soft-electric-violet hover:underline" href="#">Forgot?</a>
+</div>
+<input class="w-full bg-white border-2 border-obsidian-slate p-sm font-body-md text-obsidian-slate placeholder:text-obsidian-slate/30 focus:outline-none focus:retro-shadow transition-shadow" placeholder="••••••••" type="password">
+</div>
+<div class="flex items-center gap-2 py-2">
+<input class="w-5 h-5 border-2 border-obsidian-slate text-primary focus:ring-0 focus:ring-offset-0 rounded-none" id="terms" type="checkbox">
+<label class="font-body-md text-body-md text-obsidian-slate/70" for="terms">I agree to the <a class="text-soft-electric-violet hover:underline" href="#">Terms</a> and <a class="text-soft-electric-violet hover:underline" href="#">Privacy Policy</a></label>
+</div>
+<button class="w-full bg-obsidian-slate text-cream-canvas py-sm px-md font-label-caps text-label-caps border-2 border-obsidian-slate retro-shadow retro-shadow-hover retro-shadow-active mt-sm uppercase" type="submit">Join the collective</button>
+</form>
+<p class="text-center font-body-md text-body-md text-obsidian-slate/60 pt-md">Already a member? <a class="text-soft-electric-violet font-bold hover:underline" href="/login">Log In</a></p>
+</div>
+</div>
+</section>
+<!-- Right Column: Narrative/Animation (Mascot Update) -->
+<section class="flex-1 relative overflow-hidden bg-gradient-to-br from-surface-container to-soft-electric-violet/20 flex flex-col items-center justify-center p-xl">
+<div class="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-from)_0%,_transparent_70%)] from-white/40"></div>
+<div class="relative z-10 w-full max-w-md flex flex-col items-center text-center">
+<div class="relative w-64 h-64 mb-lg" id="mascot-container">
+<!-- Container Backdrop -->
+<div class="absolute inset-0 bg-white/30 backdrop-blur-md rounded-full border-4 border-obsidian-slate retro-shadow"></div>
+<!-- Background Elements -->
+<div class="absolute -top-4 -right-4 animate-spin-gear">
+<span class="material-symbols-outlined text-4xl text-obsidian-slate">settings</span>
+</div>
+<div class="absolute top-1/4 -left-8 animate-float" style="animation-delay: -1s;">
+<span class="material-symbols-outlined text-3xl text-cyber-coral-orange" style="font-variation-settings: &quot;FILL&quot; 1;">star</span>
+</div>
+<div class="absolute bottom-1/4 -right-10 animate-float" style="animation-delay: -2s;">
+<span class="material-symbols-outlined text-2xl text-soft-electric-violet" style="font-variation-settings: &quot;FILL&quot; 1;">bedtime</span>
+</div>
+<!-- Mascot Body Wrapper -->
+<div class="absolute inset-0 flex items-center justify-center p-md" id="mascot-body-wrapper" style="transform: translate(-4.4625px, 3.53362px) rotateX(-1.76681deg) rotateY(-2.23125deg);">
+<div class="relative w-40 h-40 bg-soft-electric-violet border-4 border-obsidian-slate rounded-xl flex items-center justify-center overflow-visible shadow-[8px_8px_0px_0px_#0F172A]">
+<!-- Left Boxy Ear -->
+<div class="absolute -top-6 -left-4 w-12 h-8 bg-soft-electric-violet border-4 border-obsidian-slate rounded-t-full -rotate-12 -z-10"></div>
+<!-- Right Boxy Ear -->
+<div class="absolute -top-6 -right-4 w-12 h-8 bg-soft-electric-violet border-4 border-obsidian-slate rounded-t-full rotate-12 -z-10"></div>
+<!-- Mask Area for Eyes -->
+<div class="absolute top-8 w-full h-12 bg-obsidian-slate flex items-center justify-center gap-md">
+<!-- Left Eye -->
+<div class="w-8 h-8 bg-white rounded-full flex items-center justify-center mascot-eye overflow-hidden relative animate-blink">
+<div class="w-4 h-4 bg-obsidian-slate rounded-full mascot-pupil absolute" style="transform: translate(-4.54656px, 3.9152px);"></div>
+</div>
+<!-- Right Eye -->
+<div class="w-8 h-8 bg-white rounded-full flex items-center justify-center mascot-eye overflow-hidden relative animate-blink">
+<div class="w-4 h-4 bg-obsidian-slate rounded-full mascot-pupil absolute" style="transform: translate(-4.54656px, 3.9152px);"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<h2 class="font-syne text-display-mobile md:text-headline-md text-obsidian-slate mb-sm uppercase tracking-tight">AWAKEN YOUR POTENTIAL.</h2>
+<p class="font-body-lg text-body-lg text-obsidian-slate/70 max-w-sm">Join thousands of thinkers who capture every spark of genius automatically. Your second brain is waiting to be activated.</p>
+</div>
+<div class="absolute inset-0 pointer-events-none opacity-[0.03]" style="background-image: url(&quot;https://www.transparenttextures.com/patterns/cubes.png&quot;);"></div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="w-full py-[60px] px-margin-mobile md:px-margin-desktop flex flex-col md:flex-row justify-between items-start gap-gutter border-t-2 border-slate-obsidian bg-background">
+<div class="flex flex-col gap-4">
+<div class="flex items-center gap-2">
+<div class="flex items-center justify-center w-10 h-10 bg-primary-container retro-border hard-shadow">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">cloud_queue</span>
+</div>
+<span class="font-headline-md text-headline-md text-slate-obsidian font-extrabold tracking-tighter">LazyNoter</span>
+</div>
+<p class="text-on-surface-variant max-w-xs font-body-md">
+            Effortlessly Sophisticated AI. Capturing the world while you dream.
+        </p>
+<div class="flex gap-4 mt-4">
+<a class="w-10 h-10 retro-border flex items-center justify-center hover:bg-surface-container transition-colors" href="#"><span class="material-symbols-outlined">share</span></a>
+<a class="w-10 h-10 retro-border flex items-center justify-center hover:bg-surface-container transition-colors" href="#"><span class="material-symbols-outlined">terminal</span></a>
+</div>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-3 gap-12 font-body-md text-body-md">
+<div class="flex flex-col gap-4">
+<span class="font-bold text-slate-obsidian uppercase tracking-wider text-xs">Product</span>
+<a class="text-on-surface-variant hover:text-secondary transition-colors" href="#">How-to</a>
+<a class="text-on-surface-variant hover:text-secondary transition-colors" href="#"><br></a>
+<a class="text-on-surface-variant hover:text-secondary transition-colors" href="#">Extension</a>
+</div>
+<div class="flex flex-col gap-4">
+<span class="font-bold text-slate-obsidian uppercase tracking-wider text-xs">Company</span>
+<a class="text-on-surface-variant hover:text-secondary transition-colors" href="#">About</a>
+<a class="text-on-surface-variant hover:text-secondary transition-colors" href="#">Privacy</a>
+<a class="text-on-surface-variant hover:text-secondary transition-colors" href="#">Terms</a>
+</div>
+<div class="flex flex-col gap-4 col-span-2 md:col-span-1">
+<span class="font-bold text-slate-obsidian uppercase tracking-wider text-xs">Newsletter</span>
+<div class="flex">
+<input class="retro-border bg-white px-4 py-2 w-full focus:ring-0 focus:border-primary" placeholder="Email" type="text">
+<button class="bg-primary text-white p-2 retro-border border-l-0 hover:bg-primary-container transition-colors">
+<span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<div class="w-full mt-12 pt-8 border-t border-slate-obsidian/10 flex flex-col md:flex-row justify-between items-center opacity-60 text-xs gap-4">
+<span class="">© 2024 LazyNoter. Effortlessly Sophisticated AI.</span>
+<div class="flex gap-4">
+<span class="">Designed for focus</span>
+<span class="">v4.0.2</span>
+</div>
+</div>
+</footer>
+<script>
+    // Mouse-tracking logic for mascot pupils and body tilt
+    const pupils = document.querySelectorAll('.mascot-pupil');
+    const mascotContainer = document.getElementById('mascot-container');
+    const mascotBodyWrapper = document.getElementById('mascot-body-wrapper');
+    const eyes = document.querySelectorAll('.mascot-eye');
+    
+    // Limits for pupil movement in pixels
+    const maxPupilMove = 6; 
+    const maxBodyTilt = 3; // degrees
+    const maxBodyMove = 6; // pixels
+
+    document.addEventListener('mousemove', (e) => {
+        if (!mascotContainer) return;
+        
+        const rect = mascotContainer.getBoundingClientRect();
+        const mascotCenterX = rect.left + rect.width / 2;
+        const mascotCenterY = rect.top + rect.height / 2;
+        
+        // Distance between mouse and mascot center
+        const dx = e.clientX - mascotCenterX;
+        const dy = e.clientY - mascotCenterY;
+        
+        // Calculate angle
+        const angle = Math.atan2(dy, dx);
+        
+        // 1. Pupil Movement (relative to eye center)
+        const pMoveX = Math.cos(angle) * maxPupilMove;
+        const pMoveY = Math.sin(angle) * maxPupilMove;
+        
+        pupils.forEach(pupil => {
+            pupil.style.transform = `translate(${pMoveX}px, ${pMoveY}px)`;
+        });
+
+        // 2. Body Tracking (Slight tilt and translation)
+        if (mascotBodyWrapper) {
+            const bTiltX = (dy / window.innerHeight) * maxBodyTilt * -1;
+            const bTiltY = (dx / window.innerWidth) * maxBodyTilt;
+            const bMoveX = (dx / window.innerWidth) * maxBodyMove;
+            const bMoveY = (dy / window.innerHeight) * maxBodyMove;
+            
+            mascotBodyWrapper.style.transform = `translate(${bMoveX}px, ${bMoveY}px) rotateX(${bTiltX}deg) rotateY(${bTiltY}deg)`;
+        }
+    });
+
+    // Blinking logic
+    function triggerBlink() {
+        eyes.forEach(eye => {
+            eye.classList.remove('animate-blink');
+            // Force reflow
+            void eye.offsetWidth;
+            eye.classList.add('animate-blink');
+        });
+
+        // Schedule next blink at a random interval (3-6 seconds)
+        const nextBlink = Math.floor(Math.random() * 3000) + 3000;
+        setTimeout(triggerBlink, nextBlink);
+    }
+    
+    // Start the first blink
+    setTimeout(triggerBlink, 2000);
+
+    // Micro-interaction for inputs
+    const inputs = document.querySelectorAll('input');
+    inputs.forEach(input => {
+        input.addEventListener('focus', () => {
+            const label = input.parentElement.querySelector('label');
+            if (label) label.classList.add('text-soft-electric-violet');
+        });
+        input.addEventListener('blur', () => {
+            const label = input.parentElement.querySelector('label');
+            if (label) label.classList.remove('text-soft-electric-violet');
+        });
+    });
+
+    // Simple Mobile Menu Toggle
+    const menuBtn = document.querySelector('header button.md\\:hidden');
+    if (menuBtn) {
+        menuBtn.addEventListener('click', () => {
+            alert('Mobile Navigation Menu would open here in a full implementation.');
+        });
+    }
+</script>
+
+
+</body></html>

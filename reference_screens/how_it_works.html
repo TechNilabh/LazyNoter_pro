@@ -1,0 +1,530 @@
+<!DOCTYPE html><html class="scroll-smooth" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>How-To Guide | LazyNoter</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@700&amp;family=Syne:wght@700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 48;
+        }
+        .neo-shadow {
+            box-shadow: 4px 4px 0px 0px rgba(15, 23, 42, 1);
+        }
+        .neo-shadow-hover:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px 0px rgba(15, 23, 42, 1);
+        }
+        .neo-shadow-active:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px 0px rgba(15, 23, 42, 1);
+        }
+        .border-brutal {
+            border-width: 2.5px;
+            border-color: #0F172A;
+        }
+        .hard-shadow {
+            box-shadow: 4px 4px 0px 0px #0F172A;
+        }
+        .hard-shadow-hover:hover {
+            box-shadow: 6px 6px 0px 0px #111111;
+            transform: translate(-2px, -2px);
+        }
+        .retro-border {
+            border: 2px solid #0F172A;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        .stepped-entry {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .stepped-entry.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .font-syne { font-family: 'Syne', sans-serif; }
+
+        /* Nappy Component Styles */
+        .nappy-body {
+            width: 80px;
+            height: 70px;
+            background-color: #8b5cf6;
+            border: 2.5px solid #0F172A;
+            border-radius: 12px;
+            position: relative;
+            z-index: 10;
+        }
+        .nappy-ear {
+            width: 20px;
+            height: 15px;
+            background-color: #8b5cf6;
+            border: 2.5px solid #0F172A;
+            border-radius: 6px 6px 0 0;
+            position: absolute;
+            top: -12px;
+        }
+        .nappy-mask {
+            width: 100%;
+            height: 25px;
+            background-color: #0F172A;
+            position: absolute;
+            top: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            overflow: hidden;
+        }
+        .nappy-eye {
+            width: 10px;
+            height: 4px;
+            background-color: white;
+            border-radius: 2px;
+            transition: transform 0.1s ease-out;
+        }
+
+        /* Step 2 Zzz Animation */
+        @keyframes zzz {
+            0% { transform: translate(0, 0) scale(0.5); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translate(15px, -30px) scale(1.2); opacity: 0; }
+        }
+        .zzz-particle {
+            position: absolute;
+            font-weight: bold;
+            color: #0F172A;
+            font-size: 14px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Step 3 Bounce */
+        @keyframes victory-dance {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-10px) rotate(-5deg); }
+            75% { transform: translateY(-10px) rotate(5deg); }
+        }
+        .dance-active {
+            animation: victory-dance 0.6s ease-in-out infinite;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-fixed": "#ffdcbb",
+                        "browser-chrome": "#E2E8F0",
+                        "background": "#faf8ff",
+                        "primary-container": "#8b5cf6",
+                        "obsidian-slate": "#0F172A",
+                        "soft-electric-violet": "#8B5CF6",
+                        "outline-variant": "#cbc3d7",
+                        "secondary-fixed-dim": "#ffb693",
+                        "tertiary-container": "#a76500",
+                        "on-error": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "secondary": "#a04100",
+                        "on-primary-fixed-variant": "#5516be",
+                        "on-primary": "#ffffff",
+                        "surface-tint": "#6d3bd7",
+                        "inverse-surface": "#283044",
+                        "on-surface-variant": "#494454",
+                        "surface": "#faf8ff",
+                        "tertiary": "#855000",
+                        "primary-fixed": "#e9ddff",
+                        "on-surface": "#131b2e",
+                        "surface-variant": "#dae2fd",
+                        "cyber-coral-orange": "#FF6B00",
+                        "inverse-primary": "#d0bcff",
+                        "surface-browser": "#FFFFFF",
+                        "on-tertiary-container": "#fffbff",
+                        "surface-container-low": "#f2f3ff",
+                        "on-secondary-container": "#572000",
+                        "cream-canvas": "#FAF9F6",
+                        "secondary-fixed": "#ffdbcc",
+                        "on-background": "#131b2e",
+                        "surface-container-lowest": "#ffffff",
+                        "primary": "#8b5cf6",
+                        "surface-container-highest": "#dae2fd",
+                        "on-primary-container": "#fffbff",
+                        "error": "#ba1a1a",
+                        "surface-container-high": "#e2e7ff",
+                        "surface-container": "#eaedff",
+                        "inverse-on-surface": "#eef0ff",
+                        "on-secondary-fixed-variant": "#7a3000",
+                        "outline": "#7b7486",
+                        "on-tertiary-fixed": "#2c1700",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-fixed": "#351000",
+                        "error-container": "#ffdad6",
+                        "on-secondary": "#ffffff",
+                        "surface-bright": "#faf8ff",
+                        "on-primary-fixed": "#23005c",
+                        "primary-fixed-dim": "#d0bcff",
+                        "surface-dim": "#d2d9f4",
+                        "secondary-container": "#fe6b00",
+                        "tertiary-fixed-dim": "#ffb693",
+                        "on-tertiary-fixed-variant": "#673d00",
+                        "slate-obsidian": "#0F172A"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "lg": "40px",
+                        "xl": "64px",
+                        "md": "24px",
+                        "base": "4px",
+                        "xs": "8px",
+                        "sm": "16px",
+                        "margin-desktop": "64px",
+                        "margin-mobile": "20px",
+                        "gutter": "24px",
+                        "section-gap": "80px"
+                    },
+                    "fontFamily": {
+                        "label-caps": ["JetBrains Mono"],
+                        "headline-md": ["Syne"],
+                        "display": ["Plus Jakarta Sans"],
+                        "body-lg": ["Plus Jakarta Sans"],
+                        "headline-lg": ["Syne"],
+                        "body-md": ["Plus Jakarta Sans"],
+                        "label-bold": ["Plus Jakarta Sans"]
+                    },
+                    "fontSize": {
+                        "display": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800" }],
+                        "headline-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.01em", "fontWeight": "800" }],
+                        "headline-md": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "label-bold": ["14px", {"lineHeight": "20px", "fontWeight": "700"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-cream-canvas text-obsidian-slate font-body-md overflow-x-hidden">
+<!-- TopNavBar -->
+<nav class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop py-4 bg-background border-b-2 border-slate-obsidian shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+<div class="flex items-center gap-2">
+<div class="flex items-center justify-center w-10 h-10 bg-primary-container retro-border hard-shadow">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">cloud_queue</span>
+</div>
+<span class="font-headline-md text-headline-md text-primary font-extrabold tracking-tighter">LazyNoter</span>
+</div>
+<div class="hidden md:flex items-center gap-8 font-body-md text-body-md">
+<a class="text-primary font-bold border-b-2 border-primary transition-all duration-100" href="#">How-to</a>
+<a class="text-on-surface-variant hover:text-primary transition-all duration-100" href="#">About</a>
+</div>
+<div class="flex items-center gap-4">
+<a class="flex items-center justify-center w-10 h-10 retro-border hard-shadow hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transition-all bg-white overflow-hidden" href="#">
+<img alt="User" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AP1WRLstebKR8BaT39beyAuCuRKY4WMDdcK3G1REGB_Sh1rh6A07kRwTkv9pfnm19Gk_Bpshj4MNeTUSva_1DmplkBdRVwPqBV1Lp4uB7Vz_h-dRChhJd_5UyQ40oGw41wyjXh29Hu5cibj2UOoi-CYBZh9vBvc7Y-b50MaMtcSuUXXJf_D9MR-OVQKapV2pJ6Hjj6t0gHvKaXh_6n2hI1_pRDTfvuy19ltytoiL4C4bWxnOuB0mx4Mp62ZZ-d4">
+</a>
+<button class="bg-primary-container text-white px-6 py-2 font-label-bold text-label-bold retro-border hard-shadow hard-shadow-hover transition-all duration-100">
+            Add to Chrome
+        </button>
+</div>
+</nav>
+<main class="max-w-7xl mx-auto px-margin-desktop pt-[120px] py-xl">
+<!-- Header Section -->
+<header class="mb-xl text-center md:text-left">
+<h1 class="font-syne text-display md:text-[64px] text-obsidian-slate mb-6 leading-[1.1] uppercase">
+            Master the Art of <br>
+<span class="bg-primary text-white px-4 py-1 inline-block -rotate-1 shadow-[8px_8px_0px_0px_#0F172A] border-brutal">Productive Procrastination.</span>
+</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mt-8">Stop stressing over meeting notes. LazyNoter handles the heavy lifting while you focus on... well, whatever else you'd rather be doing.</p>
+</header>
+<!-- Three Bold Numbered Columns -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-xl">
+<!-- Step 1: Install & Sync -->
+<div class="stepped-entry flex flex-col group visible" id="step-1">
+<div class="flex items-start gap-4 mb-8">
+<span class="font-syne text-display text-primary leading-none">01</span>
+<div>
+<h2 class="font-headline-md text-headline-md mb-2">Install &amp; Sync</h2>
+<p class="text-on-surface-variant">Add the extension and sign in. It takes seconds.</p>
+</div>
+</div>
+<div class="relative flex-grow bg-white border-brutal hard-shadow p-6 min-h-[400px] overflow-hidden">
+<div class="w-full h-full border-brutal bg-surface-browser rounded flex flex-col overflow-hidden relative">
+<div class="h-8 bg-browser-chrome border-b-2 border-obsidian-slate flex items-center px-4 gap-2">
+<div class="w-2.5 h-2.5 rounded-full bg-red-400 border border-obsidian-slate"></div>
+<div class="w-2.5 h-2.5 rounded-full bg-yellow-400 border border-obsidian-slate"></div>
+<div class="w-2.5 h-2.5 rounded-full bg-green-400 border border-obsidian-slate"></div>
+</div>
+<div class="p-8 flex flex-col items-center justify-center h-full relative">
+<div class="w-48 bg-white border-brutal hard-shadow p-4 z-20">
+<div class="font-bold text-xs mb-4 border-b-2 border-obsidian-slate pb-2">LazyNoter v4.0</div>
+<button class="w-full py-2 px-3 bg-white border-brutal hard-shadow flex items-center gap-2 hover:bg-slate-50 transition-colors">
+<img class="w-4 h-4" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqhCFsbJwFe0v49pcGpBptWG7otvxhiuIKRBjIl42lVpbZgmKIlg8jCBsG6SouXocOggJgT5_FRX8aBrlPNZgmBNQ2c13sAl2Hq0h1ZCuIUBM1ty186ssoNURBACNAQLng3n1pxubVapN3PyHZEAQ2RaMx-KnP5dH9s64Vk4nrFzRqrspisdcNRoCULpTQEu1AnXr6ZKGqNxEUNt7hQ3IZ_TaTZTryU1q1FAX-ms_is5vOEejmnjVnHHyWn-zcVfx1i7O_Hc1OHhLe">
+<span class="text-[10px] font-bold font-label-caps uppercase">Continue with Google</span>
+</button>
+</div>
+<!-- Interactive Nappy Step 1 -->
+<div class="absolute bottom-0 right-4 translate-y-4" id="nappy-tracker">
+<div class="nappy-body shadow-[4px_4px_0_0_#0F172A]">
+<div class="nappy-ear left-2"></div>
+<div class="nappy-ear right-2"></div>
+<div class="nappy-mask">
+<div class="nappy-eye"></div>
+<div class="nappy-eye"></div>
+</div>
+</div>
+<div class="absolute -top-12 -left-8 bg-white border-brutal hard-shadow px-3 py-1 text-[10px] font-bold whitespace-nowrap -rotate-6 z-30">
+                                Click this!
+                            </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Step 2: Join & Sleep -->
+<div class="stepped-entry flex flex-col delay-150 visible" id="step-2">
+<div class="flex items-start gap-4 mb-8">
+<span class="font-syne text-display text-secondary leading-none">02</span>
+<div>
+<h2 class="font-headline-md text-headline-md mb-2">Join &amp; Sleep</h2>
+<p class="text-on-surface-variant">Open Google Meet. Nappy handles the transcript.</p>
+</div>
+</div>
+<div class="relative flex-grow bg-white border-brutal hard-shadow p-6 min-h-[400px] overflow-hidden">
+<div class="w-full h-full border-brutal bg-obsidian-slate rounded flex flex-col overflow-hidden">
+<div class="flex flex-1 relative">
+<div class="flex-1 grid grid-cols-2 gap-1 p-2">
+<div class="bg-slate-800 rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-slate-600 text-4xl">account_circle</span>
+</div>
+<div class="bg-slate-800 rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-slate-600 text-4xl">account_circle</span>
+</div>
+</div>
+<div class="w-20 bg-white border-l-2 border-obsidian-slate p-2 flex flex-col gap-2 relative overflow-visible">
+<div class="h-2 w-full bg-soft-electric-violet"></div>
+<div class="flex-1 space-y-2 opacity-30">
+<div class="h-1 bg-slate-200"></div>
+<div class="h-1 bg-slate-200"></div>
+<div class="h-1 bg-slate-200 w-2/3"></div>
+</div>
+<!-- Sleeping Nappy -->
+<div class="absolute top-1/3 -left-12" id="sleeping-nappy">
+<div class="nappy-body scale-75 shadow-[4px_4px_0_0_#0F172A]">
+<div class="nappy-ear left-2"></div>
+<div class="nappy-ear right-2"></div>
+<div class="nappy-mask">
+<div class="nappy-eye h-0.5 bg-white/40"></div>
+<div class="nappy-eye h-0.5 bg-white/40"></div>
+</div>
+<!-- Zzz particle container -->
+<div class="absolute -top-10 right-0" id="zzz-container"><div class="zzz-particle" style="left: 7.64533px; animation: 3s ease-out 0s 1 normal forwards running zzz;">Z</div></div>
+</div>
+</div>
+</div>
+</div>
+<div class="h-10 bg-slate-900 flex justify-center items-center gap-4 border-t-2 border-obsidian-slate">
+<div class="w-6 h-6 rounded-full bg-red-500 border border-obsidian-slate"></div>
+<div class="w-6 h-6 rounded-full bg-slate-700 border border-obsidian-slate"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Step 3: Check Notion -->
+<div class="stepped-entry flex flex-col delay-300 visible" id="step-3">
+<div class="flex items-start gap-4 mb-8">
+<span class="font-syne text-display text-cyber-coral-orange leading-none">03</span>
+<div>
+<h2 class="font-headline-md text-headline-md mb-2">Check Notion</h2>
+<p class="text-on-surface-variant">Your meeting summary is waiting. No work required.</p>
+</div>
+</div>
+<div class="relative flex-grow bg-white border-brutal hard-shadow p-6 min-h-[400px] overflow-hidden">
+<div class="w-full h-full border-brutal bg-white rounded flex flex-col overflow-hidden p-4 relative">
+<div class="flex items-center gap-3 mb-6">
+<div class="w-8 h-8 bg-black rounded flex items-center justify-center text-white font-bold">N</div>
+<h3 class="font-bold text-xs">Meeting Notes Database</h3>
+</div>
+<div class="space-y-3">
+<div class="border-brutal p-2 bg-slate-50 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-green-600 text-sm">description</span>
+<div class="text-[10px] font-bold">Strategy Sync</div>
+</div>
+<span class="text-[8px] bg-primary text-white px-2 py-0.5 font-bold uppercase">Done</span>
+</div>
+<div class="border-brutal p-2 bg-slate-50 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-green-600 text-sm">description</span>
+<div class="text-[10px] font-bold">Project Roadmap</div>
+</div>
+<span class="text-[8px] bg-primary text-white px-2 py-0.5 font-bold uppercase">Done</span>
+</div>
+</div>
+<!-- Happy Nappy -->
+<div class="absolute bottom-6 right-6" id="happy-nappy">
+<div class="nappy-body shadow-[4px_4px_0_0_#0F172A]">
+<div class="nappy-ear left-2"></div>
+<div class="nappy-ear right-2"></div>
+<div class="nappy-mask">
+<div class="nappy-eye h-3 w-3 rounded-full flex items-center justify-center"><div class="w-1.5 h-1.5 bg-obsidian-slate rounded-full"></div></div>
+<div class="nappy-eye h-3 w-3 rounded-full flex items-center justify-center"><div class="w-1.5 h-1.5 bg-obsidian-slate rounded-full"></div></div>
+</div>
+<div class="absolute -bottom-2 -left-2 bg-green-400 border-brutal hard-shadow p-1 rotate-[-10deg] z-20">
+<span class="material-symbols-outlined text-white text-sm" style="font-variation-settings: 'FILL' 1;">check</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Call to Action -->
+<section class="mt-section-gap bg-obsidian-slate text-white p-lg border-brutal hard-shadow text-center relative overflow-hidden">
+<div class="relative z-10">
+<h2 class="font-syne text-display mb-6 uppercase">Ready to stop paying attention?</h2>
+<div class="flex flex-col md:flex-row justify-center gap-6">
+<button class="px-xl py-4 bg-soft-electric-violet text-white border-2 border-white hard-shadow hard-shadow-hover font-headline-md text-headline-md transition-all uppercase">
+                    Get Started Free
+                </button>
+<button class="px-xl py-4 bg-white text-obsidian-slate border-2 border-obsidian-slate hard-shadow hard-shadow-hover font-headline-md text-headline-md transition-all uppercase">
+                    View Demo
+                </button>
+</div>
+</div>
+<div class="absolute top-0 right-0 w-64 h-64 bg-primary opacity-20 blur-3xl rounded-full translate-x-1/2 -translate-y-1/2"></div>
+<div class="absolute bottom-0 left-0 w-64 h-64 bg-secondary opacity-20 blur-3xl rounded-full -translate-x-1/2 translate-y-1/2"></div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="w-full py-[60px] px-margin-mobile md:px-margin-desktop flex flex-col md:flex-row justify-between items-start gap-gutter border-t-2 border-slate-obsidian bg-background">
+<div class="flex flex-col gap-4">
+<div class="flex items-center gap-2">
+<div class="flex items-center justify-center w-10 h-10 bg-primary-container retro-border hard-shadow">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">cloud_queue</span>
+</div>
+<span class="font-headline-md text-headline-md text-slate-obsidian font-extrabold tracking-tighter">LazyNoter</span>
+</div>
+<p class="text-on-surface-variant max-w-xs font-body-md">
+            Effortlessly Sophisticated AI. Capturing the world while you dream.
+        </p>
+<div class="flex gap-4 mt-4">
+<a class="w-10 h-10 retro-border flex items-center justify-center hover:bg-surface-container transition-colors" href="#"><span class="material-symbols-outlined">share</span></a>
+<a class="w-10 h-10 retro-border flex items-center justify-center hover:bg-surface-container transition-colors" href="#"><span class="material-symbols-outlined">terminal</span></a>
+</div>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-3 gap-12 font-body-md text-body-md">
+<div class="flex flex-col gap-4">
+<span class="font-bold text-slate-obsidian uppercase tracking-wider text-xs">Product</span>
+<a class="text-on-surface-variant hover:text-secondary transition-colors" href="#">How-to</a>
+<a class="text-on-surface-variant hover:text-secondary transition-colors" href="#">Pricing</a>
+<a class="text-on-surface-variant hover:text-secondary transition-colors" href="#">Extension</a>
+</div>
+<div class="flex flex-col gap-4">
+<span class="font-bold text-slate-obsidian uppercase tracking-wider text-xs">Company</span>
+<a class="text-on-surface-variant hover:text-secondary transition-colors" href="#">About</a>
+<a class="text-on-surface-variant hover:text-secondary transition-colors" href="#">Privacy</a>
+<a class="text-on-surface-variant hover:text-secondary transition-colors" href="#">Terms</a>
+</div>
+<div class="flex flex-col gap-4 col-span-2 md:col-span-1">
+<span class="font-bold text-slate-obsidian uppercase tracking-wider text-xs">Newsletter</span>
+<div class="flex">
+<input class="retro-border bg-white px-4 py-2 w-full focus:ring-0 focus:border-primary" placeholder="Email" type="text">
+<button class="bg-primary text-white p-2 retro-border border-l-0 hover:bg-primary-container transition-colors">
+<span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<div class="w-full mt-12 pt-8 border-t border-slate-obsidian/10 flex flex-col md:flex-row justify-between items-center opacity-60 text-xs gap-4">
+<span>© 2024 LazyNoter. Effortlessly Sophisticated AI.</span>
+<div class="flex gap-4">
+<span>Designed for focus</span>
+<span>v4.0.2</span>
+</div>
+</div>
+</footer>
+<script>
+    // Step 1: Mouse Tracking Eyes
+    const nappyTracker = document.getElementById('nappy-tracker');
+    const eyes = nappyTracker.querySelectorAll('.nappy-eye');
+
+    document.addEventListener('mousemove', (e) => {
+        const rect = nappyTracker.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        
+        const angle = Math.atan2(e.clientY - centerY, e.clientX - centerX);
+        const distance = Math.min(3, Math.hypot(e.clientX - centerX, e.clientY - centerY) / 50);
+        
+        const moveX = Math.cos(angle) * distance;
+        const moveY = Math.sin(angle) * distance;
+        
+        eyes.forEach(eye => {
+            eye.style.transform = `translate(${moveX}px, ${moveY}px)`;
+        });
+    });
+
+    // Step 2: Zzz Particles and Wake up on Hover
+    const sleepingNappy = document.getElementById('sleeping-nappy');
+    const zzzContainer = document.getElementById('zzz-container');
+    const sleepEyes = sleepingNappy.querySelectorAll('.nappy-eye');
+
+    function createZzz() {
+        const z = document.createElement('div');
+        z.className = 'zzz-particle';
+        z.innerText = 'Z';
+        z.style.left = Math.random() * 20 + 'px';
+        z.style.animation = `zzz 3s ease-out forwards`;
+        zzzContainer.appendChild(z);
+        setTimeout(() => z.remove(), 3000);
+    }
+
+    let zzzInterval = setInterval(createZzz, 1500);
+
+    sleepingNappy.addEventListener('mouseenter', () => {
+        sleepEyes.forEach(eye => {
+            eye.classList.remove('h-0.5', 'bg-white/40');
+            eye.classList.add('h-2', 'w-2', 'rounded-full', 'bg-white');
+        });
+    });
+
+    sleepingNappy.addEventListener('mouseleave', () => {
+        sleepEyes.forEach(eye => {
+            eye.classList.add('h-0.5', 'bg-white/40');
+            eye.classList.remove('h-2', 'w-2', 'rounded-full', 'bg-white');
+        });
+    });
+
+    // Step 3: Happy Dance on Card Hover
+    const step3Card = document.getElementById('step-3');
+    const happyNappy = document.getElementById('happy-nappy').querySelector('.nappy-body');
+
+    step3Card.addEventListener('mouseenter', () => {
+        happyNappy.classList.add('dance-active');
+    });
+    step3Card.addEventListener('mouseleave', () => {
+        happyNappy.classList.remove('dance-active');
+    });
+
+    // Intersection Observer for stepped entry
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.stepped-entry').forEach(el => observer.observe(el));
+</script>
+</body></html>

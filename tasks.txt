@@ -1,0 +1,1 @@
+Building a meet web extension with note taking and summarising capabilities,
