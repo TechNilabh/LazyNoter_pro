@@ -1,10 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --primary: #6366F1;
-  --secondary: #FFB000;
-  --background: #F9F9F7;
-  --foreground: #111111;
+  --primary: #8b5cf6;
+  --secondary: #bef264;
+  --background: #FAF9F6;
+  --foreground: #1a1c1a;
+  
+  --primary-fixed: #fee2e2;
+  --secondary-fixed: #f3e8ff;
+  --tertiary-fixed: #ecfdf5;
+  --slate-obsidian: #0F172A;
+  
+  --primary-container: #8b5cf6;
+  --secondary-container: #bef264;
 }
 
 @theme {
@@ -12,6 +20,14 @@
   --color-secondary: var(--secondary);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  
+  --color-primary-fixed: var(--primary-fixed);
+  --color-secondary-fixed: var(--secondary-fixed);
+  --color-tertiary-fixed: var(--tertiary-fixed);
+  --color-slate-obsidian: var(--slate-obsidian);
+  
+  --color-primary-container: var(--primary-container);
+  --color-secondary-container: var(--secondary-container);
   
   --font-headline: var(--font-syne), sans-serif;
   --font-body: var(--font-plus-jakarta-sans), sans-serif;
@@ -29,28 +45,49 @@ body {
 
 /* Neo-Brutalist Utility Styles */
 .retro-border {
+  border: 2px solid #0F172A;
+}
+
+.thick-border {
   border: 2.5px solid #111111;
 }
 
 .hard-shadow {
-  box-shadow: 4px 4px 0px #111111;
+  box-shadow: 4px 4px 0px 0px #0F172A;
+}
+
+.hard-shadow-hover {
+  transition: all 75ms linear;
 }
 
 .hard-shadow-hover:hover {
+  box-shadow: 6px 6px 0px 0px #111111;
   transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0px #111111;
 }
 
-/* Custom Scroll animations */
-.scroll-reveal {
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+.retro-shadow {
+  box-shadow: 4px 4px 0px 0px #0F172A;
 }
 
-.scroll-reveal.active {
-  opacity: 1;
-  transform: translateY(0);
+.retro-shadow-hover {
+  transition: all 100ms linear;
+}
+
+.retro-shadow-hover:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px 0px #0F172A;
+}
+
+.retro-shadow-active:active {
+  transform: translate(0px, 0px);
+  box-shadow: 0px 0px 0px 0px #0F172A;
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 /* Marquee Scrobble Bar */
@@ -60,7 +97,55 @@ body {
 }
 
 .animate-scrobble {
-  animation: scrobble 25s linear infinite;
+  animation: scrobble 20s linear infinite;
+}
+
+/* Custom Animation Keyframes */
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-20px) rotate(2deg); }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+@keyframes juggle {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(15px, -30px) rotate(15deg); }
+  50% { transform: translate(30px, 0) rotate(-15deg); }
+  75% { transform: translate(15px, 30px) rotate(5deg); }
+}
+
+@keyframes cloud-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-20px) rotate(2deg); }
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+.animate-spin-gear {
+  animation: spin-slow 8s linear infinite;
+}
+
+.animate-blink {
+  animation: blink 0.25s ease-in-out;
+}
+
+.juggling-icon {
+  animation: juggle 3s infinite ease-in-out;
+}
+
+.floating-nappy {
+  animation: cloud-float 6s infinite ease-in-out;
 }
 
 /* Custom Toggle Switches */
@@ -98,28 +183,48 @@ body {
 }
 
 .toggle-input:checked + .toggle-track {
-  background-color: #6366F1;
+  background-color: #8b5cf6;
 }
 
 .toggle-input:checked + .toggle-track .toggle-handle {
   transform: translateX(20px);
 }
 
-/* Custom scrollbar to match retro aesthetic */
+/* Custom scrollbar with Nappy mascot background (User Requirement) */
 ::-webkit-scrollbar {
-  width: 12px;
+  width: 16px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #F9F9F7;
-  border-left: 2.5px solid #111111;
+  background: #FAF9F6;
+  border-left: 2px solid #0F172A;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #6366F1;
-  border: 2.5px solid #111111;
+  background-color: #8b5cf6;
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect x="5" y="10" width="30" height="25" rx="5" fill="%238b5cf6" stroke="%230F172A" stroke-width="2.5"/><rect x="8" y="5" width="8" height="6" rx="2" fill="%238b5cf6" stroke="%230F172A" stroke-width="2.5"/><rect x="24" y="5" width="8" height="6" rx="2" fill="%238b5cf6" stroke="%230F172A" stroke-width="2.5"/><rect x="10" y="16" width="20" height="8" fill="%23111111" rx="1"/><circle cx="15" cy="20" r="1.5" fill="white"/><circle cx="25" cy="20" r="1.5" fill="white"/></svg>');
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 20px 20px;
+  border: 2px solid #0F172A;
+  border-radius: 6px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #8455ef;
+  background-color: #7c3aed;
+}
+
+.zzz-particle-about {
+  position: absolute;
+  font-family: var(--font-mono);
+  color: #8b5cf6;
+  font-weight: 800;
+  pointer-events: none;
+  user-select: none;
+  animation: float-up 2s linear forwards;
+}
+
+@keyframes float-up {
+  0% { transform: translateY(0) scale(0.5); opacity: 1; }
+  100% { transform: translateY(-100px) scale(1.5); opacity: 0; }
 }

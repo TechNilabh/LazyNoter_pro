@@ -5,32 +5,26 @@ import { useMouseVectors } from '../hooks/useMouseVectors';
 
 interface DataOrbCanvasProps {
   onMascotClick?: (state: string) => void;
-  speechBubbleText?: string;
-  isSpeechActive?: boolean;
 }
 
 type MascotState = 'SLUMBER' | 'AWAKENING' | 'TRACKING';
 
-export const DataOrbCanvas: React.FC<DataOrbCanvasProps> = ({
-  onMascotClick,
-  speechBubbleText = "Wakey-wakey! Time for the meet...?",
-  isSpeechActive = false,
-}) => {
+export const DataOrbCanvas: React.FC<DataOrbCanvasProps> = ({ onMascotClick }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { mouseRef, getPupilOffset } = useMouseVectors(containerRef);
+  const { mouseRef } = useMouseVectors(containerRef);
   
   const [state, setState] = useState<MascotState>('SLUMBER');
-  const [bubbleText, setBubbleText] = useState(speechBubbleText);
-  const [showBubble, setShowBubble] = useState(isSpeechActive);
+  const [bubbleText, setBubbleText] = useState("Wakey-wakey! Time for the meet...?");
+  const [showBubble, setShowBubble] = useState(false);
   
   // Physics and Animation State
   const stateRef = useRef<MascotState>('SLUMBER');
   const timeRef = useRef(0);
-  const curXRef = useRef(300);
-  const curYRef = useRef(300);
-  const targetXRef = useRef(300);
-  const targetYRef = useRef(300);
+  const curXRef = useRef(350);
+  const curYRef = useRef(350);
+  const targetXRef = useRef(350);
+  const targetYRef = useRef(350);
   const vxRef = useRef(0);
   const vyRef = useRef(0);
   const maskYOffsetRef = useRef(0);
@@ -49,11 +43,6 @@ export const DataOrbCanvas: React.FC<DataOrbCanvasProps> = ({
     stateRef.current = state;
   }, [state]);
 
-  useEffect(() => {
-    setBubbleText(speechBubbleText);
-    setShowBubble(isSpeechActive);
-  }, [speechBubbleText, isSpeechActive]);
-
   // Audio Synthesizer Helpers
   const initAudio = () => {
     if (!audioCtxRef.current) {
@@ -61,7 +50,7 @@ export const DataOrbCanvas: React.FC<DataOrbCanvasProps> = ({
     }
   };
 
-  const playSynthSound = (type: 'WAKE' | 'SLEEP' | 'POP') => {
+  const playSound = (type: 'CUTE_WAKE' | 'CUTE_SLE' | 'SOFT_POP') => {
     try {
       initAudio();
       const ctx = audioCtxRef.current;
@@ -72,39 +61,37 @@ export const DataOrbCanvas: React.FC<DataOrbCanvasProps> = ({
       const gainNode = ctx.createGain();
       gainNode.connect(ctx.destination);
 
-      if (type === 'WAKE') {
+      if (type === 'CUTE_WAKE') {
         const osc = ctx.createOscillator();
         osc.type = 'sine';
         osc.frequency.setValueAtTime(880, now);
-        osc.frequency.exponentialRampToValueAtTime(1320, now + 0.12);
-        gainNode.gain.setValueAtTime(0.12, now);
+        osc.frequency.exponentialRampToValueAtTime(1200, now + 0.1);
+        gainNode.gain.setValueAtTime(0.15, now);
         gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
         osc.connect(gainNode);
         osc.start();
         osc.stop(now + 0.15);
-      } else if (type === 'SLEEP') {
+      } else if (type === 'CUTE_SLE') {
         const osc = ctx.createOscillator();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(650, now);
-        osc.frequency.exponentialRampToValueAtTime(220, now + 0.35);
+        osc.frequency.setValueAtTime(600, now);
+        osc.frequency.exponentialRampToValueAtTime(200, now + 0.4);
         gainNode.gain.setValueAtTime(0.1, now);
         gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
         osc.connect(gainNode);
         osc.start();
         osc.stop(now + 0.4);
-      } else if (type === 'POP') {
+      } else if (type === 'SOFT_POP') {
         const osc = ctx.createOscillator();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(440, now);
-        gainNode.gain.setValueAtTime(0.06, now);
+        osc.frequency.setValueAtTime(400, now);
+        gainNode.gain.setValueAtTime(0.05, now);
         gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
         osc.connect(gainNode);
         osc.start();
         osc.stop(now + 0.05);
       }
-    } catch (e) {
-      console.warn('Audio play error:', e);
-    }
+    } catch (e) {}
   };
 
   const startSnoringSynth = () => {
@@ -118,10 +105,10 @@ export const DataOrbCanvas: React.FC<DataOrbCanvasProps> = ({
       const lpf = ctx.createBiquadFilter();
       
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(55, ctx.currentTime); // Low G hum
+      osc.frequency.setValueAtTime(50, ctx.currentTime);
       
       lpf.type = 'lowpass';
-      lpf.frequency.setValueAtTime(110, ctx.currentTime);
+      lpf.frequency.setValueAtTime(150, ctx.currentTime);
       
       gain.gain.setValueAtTime(0, ctx.currentTime);
       
@@ -145,9 +132,7 @@ export const DataOrbCanvas: React.FC<DataOrbCanvasProps> = ({
       };
       
       animateSnore();
-    } catch (e) {
-      console.warn('Snore synth error:', e);
-    }
+    } catch (e) {}
   };
 
   const stopSnoringSynth = () => {
@@ -160,7 +145,7 @@ export const DataOrbCanvas: React.FC<DataOrbCanvasProps> = ({
         const ctx = audioCtxRef.current;
         const now = ctx ? ctx.currentTime : 0;
         snoreGainRef.current.gain.cancelScheduledValues(now);
-        snoreGainRef.current.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+        snoreGainRef.current.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
         
         const osc = snoreOscRef.current;
         setTimeout(() => {
@@ -169,7 +154,7 @@ export const DataOrbCanvas: React.FC<DataOrbCanvasProps> = ({
           } catch (e) {}
           snoreOscRef.current = null;
           snoreGainRef.current = null;
-        }, 120);
+        }, 150);
       } catch (e) {
         snoreOscRef.current = null;
         snoreGainRef.current = null;
@@ -177,52 +162,51 @@ export const DataOrbCanvas: React.FC<DataOrbCanvasProps> = ({
     }
   };
 
-  // Particles that trail the cursor with dampening
+  // Organic ZParticle matching reference
   class ZParticle {
-    x: number = 300;
-    y: number = 300;
+    id: number;
+    x: number = 350;
+    y: number = 350;
     vx: number = 0;
     vy: number = 0;
     opacity: number = 0;
-    size: number = 12;
+    size: number = 14;
     life: number = 0;
-    text: string = 'Zzz';
+    phase: number = 0;
 
-    constructor(x: number, y: number, isCursorTrail = false) {
-      this.x = x;
-      this.y = y;
-      if (isCursorTrail) {
-        this.size = 10 + Math.random() * 6;
-        this.life = 0.3 + Math.random() * 0.4; // Shorter life for cursor trail
-        this.text = Math.random() > 0.5 ? 'z' : 'Z';
-      } else {
-        this.vx = (Math.random() - 0.5) * 0.4;
-        this.vy = -0.4 - Math.random() * 0.5;
-        this.size = 12 + Math.random() * 10;
-      }
+    constructor(id: number) {
+      this.id = id;
+      this.reset();
     }
 
-    update(targetX?: number, targetY?: number) {
-      this.life += 0.008;
-      if (targetX !== undefined && targetY !== undefined) {
-        // Distance velocity dampening algorithm: particles drift towards target
-        const dx = targetX - this.x;
-        const dy = targetY - this.y;
-        this.vx += dx * 0.002;
-        this.vy += dy * 0.002;
-        this.vx *= 0.85; // Damping
-        this.vy *= 0.85;
-        this.x += this.vx;
+    reset() {
+      this.x = curXRef.current + 60;
+      this.y = curYRef.current - 80;
+      this.vx = (Math.random() - 0.5) * 0.4;
+      this.vy = -0.5 - Math.random() * 0.8;
+      this.opacity = 0;
+      this.size = 14 + (this.id % 3) * 6;
+      this.life = 0;
+      this.phase = this.id * 0.8; // Staggered start
+    }
+
+    update() {
+      this.phase += 0.015;
+      if (this.phase > 1) {
+        this.life += 0.005;
+        this.x += this.vx + Math.sin(this.life * 10) * 0.5;
         this.y += this.vy;
-      } else {
-        this.x += this.vx + Math.sin(this.life * 10) * 0.3;
-        this.y += this.vy;
+        this.opacity = Math.sin(this.life * Math.PI);
+        if (this.life >= 1) this.reset();
       }
-      this.opacity = Math.max(0, Math.sin(this.life * Math.PI));
     }
   }
 
   const particlesRef = useRef<ZParticle[]>([]);
+
+  useEffect(() => {
+    particlesRef.current = Array.from({ length: 6 }, (_, i) => new ZParticle(i));
+  }, []);
 
   // Click handler
   const handleCanvasClick = () => {
@@ -235,13 +219,12 @@ export const DataOrbCanvas: React.FC<DataOrbCanvasProps> = ({
         clickCountRef.current = 0;
         setState('AWAKENING');
         stopSnoringSynth();
-        playSynthSound('WAKE');
-        squashRef.current = 0.6;
-        stretchRef.current = 1.45;
+        playSound('CUTE_WAKE');
+        squashRef.current = 0.7;
+        stretchRef.current = 1.4;
         
         if (onMascotClick) onMascotClick('AWAKENING');
         
-        // Setup speech bubble sequences
         setBubbleText("Wakey-wakey! Time for the meet...?");
         setShowBubble(true);
         
@@ -251,32 +234,24 @@ export const DataOrbCanvas: React.FC<DataOrbCanvasProps> = ({
           
           setTimeout(() => {
             setBubbleText("Nah, back to napping. LazyNoter is on it.");
-            playSynthSound('POP');
+            playSound('SOFT_POP');
             
             setTimeout(() => {
               setShowBubble(false);
-              playSynthSound('SLEEP');
+              playSound('CUTE_SLE');
               setState('SLUMBER');
               if (onMascotClick) onMascotClick('SLUMBER');
-              squashRef.current = 1.35;
-              stretchRef.current = 0.65;
+              squashRef.current = 1.3;
+              stretchRef.current = 0.7;
               startSnoringSynth();
-            }, 2200);
+            }, 2500);
           }, 2000);
         }, 500);
       } else {
         // Normal click while slumbering: wiggle Nappy
-        playSynthSound('POP');
+        playSound('SOFT_POP');
         squashRef.current = 1.15;
         stretchRef.current = 0.85;
-        
-        // Spawn quick Zzz burst towards mouse
-        for (let i = 0; i < 3; i++) {
-          const p = new ZParticle(curXRef.current + 50, curYRef.current - 60, true);
-          p.vx = (mouseRef.current.x - p.x) * 0.05 + (Math.random() - 0.5) * 2;
-          p.vy = (mouseRef.current.y - p.y) * 0.05 - 2;
-          particlesRef.current.push(p);
-        }
       }
     }
   };
@@ -289,125 +264,90 @@ export const DataOrbCanvas: React.FC<DataOrbCanvasProps> = ({
 
     let animationFrameId: number;
 
-    const drawSketchyLine = (pts: {x: number, y: number}[], color = '#111111') => {
+    const drawVariableLine = (pts: {x: number, y: number}[], color = '#0F172A') => {
       ctx.strokeStyle = color;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.beginPath();
       ctx.moveTo(pts[0].x, pts[0].y);
       for (let i = 1; i < pts.length; i++) {
-        // Draw slightly sketchy lines with minor random offset
-        ctx.lineWidth = 2.5 + Math.random() * 1.2;
+        ctx.lineWidth = 2 + Math.random() * 1.5;
         ctx.lineTo(
-          pts[i].x + (Math.random() - 0.5) * 1.2,
-          pts[i].y + (Math.random() - 0.5) * 1.2
+          pts[i].x + (Math.random() - 0.5) * 1,
+          pts[i].y + (Math.random() - 0.5) * 1
         );
       }
       ctx.stroke();
     };
 
-    const floatingItems = [
-      { type: 'note', x: 70, y: 130, r: -0.1, px: 0.03, py: 0.04 },
-      { type: 'star', x: 530, y: 110, r: 0.2, px: -0.02, py: 0.05 },
-      { type: 'moon', x: 490, y: 410, r: -0.4, px: 0.04, py: -0.03 }
+    const floatingElements = [
+      { type: 'note', x: 100, y: 150, r: -0.1, px: 0.02, py: 0.03 },
+      { type: 'star', x: 600, y: 100, r: 0.2, px: -0.01, py: 0.04 },
+      { type: 'moon', x: 550, y: 450, r: -0.4, px: 0.03, py: -0.02 },
+      { type: 'note', x: 120, y: 550, r: 0.3, px: -0.02, py: 0.02 }
     ];
 
-    const render = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      timeRef.current += 0.05;
-
-      const mouse = mouseRef.current;
-      const state = stateRef.current;
-
-      // Update Target Coordinates and Mascot Scaling
-      if (state === 'SLUMBER') {
-        targetXRef.current = 300;
-        targetYRef.current = 300 + Math.sin(timeRef.current * 0.4) * 15;
-        maskYOffsetRef.current += (0 - maskYOffsetRef.current) * 0.1;
-        eyeScaleRef.current += (0 - eyeScaleRef.current) * 0.1;
-      } else if (state === 'TRACKING') {
-        targetXRef.current = 300 + (mouse.x - 300) * 0.1;
-        targetYRef.current = 300 + (mouse.y - 300) * 0.1;
-        maskYOffsetRef.current += (65 - maskYOffsetRef.current) * 0.15;
-        eyeScaleRef.current += (1.0 - eyeScaleRef.current) * 0.15;
-      }
-
-      squashRef.current += (1 - squashRef.current) * 0.1;
-      stretchRef.current += (1 - stretchRef.current) * 0.1;
-
-      // Elastic Spring Interpolation
-      const ax = (targetXRef.current - curXRef.current) * 0.08;
-      const ay = (targetYRef.current - curYRef.current) * 0.08;
-      vxRef.current = (vxRef.current + ax) * 0.82;
-      vyRef.current = (vyRef.current + ay) * 0.82;
-      curXRef.current += vxRef.current;
-      curYRef.current += vyRef.current;
-
-      const cx = curXRef.current;
-      const cy = curYRef.current;
-
-      // 1. Draw Parallax Floating Background Elements
-      floatingItems.forEach(el => {
-        const x = el.x + (mouse.x - 300) * el.px;
-        const y = el.y + (mouse.y - 300) * el.py;
+    const drawFloatingElements = (dx: number, dy: number) => {
+      floatingElements.forEach(el => {
+        const x = el.x + dx * el.px;
+        const y = el.y + dy * el.py;
         ctx.save();
         ctx.translate(x, y);
-        ctx.rotate(el.r + Math.sin(timeRef.current * 0.5) * 0.08);
+        ctx.rotate(el.r + Math.sin(timeRef.current * 0.5) * 0.1);
         
-        ctx.strokeStyle = '#111111';
-        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#0F172A';
+        ctx.lineWidth = 2;
         
         if (el.type === 'note') {
-          ctx.fillStyle = '#FEF08A'; // Yellow note
-          ctx.beginPath(); ctx.rect(-14, -14, 28, 28); ctx.fill(); ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(-7, -4); ctx.lineTo(7, -4);
-          ctx.moveTo(-7, 2); ctx.lineTo(3, 2);
-          ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.rect(-15, -15, 30, 30); ctx.fill(); ctx.stroke();
         } else if (el.type === 'star') {
-          ctx.fillStyle = '#FFB000'; // Secondary color
+          ctx.fillStyle = '#fca5a5';
           ctx.beginPath();
           for (let i = 0; i < 10; i++) {
-            const r = (i % 2 === 0) ? 15 : 6;
+            const r = (i % 2 === 0) ? 18 : 8;
             ctx.lineTo(Math.cos(i * Math.PI / 5) * r, Math.sin(i * Math.PI / 5) * r);
           }
           ctx.closePath(); ctx.fill(); ctx.stroke();
         } else if (el.type === 'moon') {
-          ctx.fillStyle = '#EAEDFF';
-          ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#e9ddff';
+          ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         }
         ctx.restore();
       });
+    };
 
-      // 2. Draw Nappy Mascot
-      const bw = 170 * stretchRef.current;
-      const bh = 130 * squashRef.current;
+    const drawSketchyMascot = () => {
+      const cx = curXRef.current;
+      const cy = curYRef.current;
+      const bw = 180 * stretchRef.current;
+      const bh = 140 * squashRef.current;
 
       ctx.save();
       ctx.translate(cx, cy);
 
-      // Mascot Ears (drawn behind)
+      // Ears / Brain lobes (drawn behind)
       [-1, 1].forEach(side => {
-        const earX = side * 45;
-        ctx.fillStyle = '#6366F1'; // --primary
+        const earX = side * 50;
+        ctx.fillStyle = '#8b5cf6';
         ctx.beginPath();
-        ctx.roundRect(earX - 25, -bh/2 - 35, 50, 45, 10);
+        ctx.roundRect(earX - 30, -bh/2 - 40, 60, 50, 12);
         ctx.fill();
-        drawSketchyLine([
-          {x: earX - 25, y: -bh/2},
-          {x: earX - 25, y: -bh/2 - 35},
-          {x: earX + 25, y: -bh/2 - 35},
-          {x: earX + 25, y: -bh/2}
+        drawVariableLine([
+          {x: earX - 30, y: -bh/2},
+          {x: earX - 30, y: -bh/2 - 40},
+          {x: earX + 30, y: -bh/2 - 40},
+          {x: earX + 30, y: -bh/2}
         ]);
       });
 
-      // Mascot Body
-      ctx.fillStyle = '#6366F1';
+      // Main Body
+      ctx.fillStyle = '#8b5cf6';
       ctx.beginPath();
-      ctx.roundRect(-bw/2, -bh/2, bw, bh, 20);
+      ctx.roundRect(-bw/2, -bh/2, bw, bh, 24);
       ctx.fill();
       
-      drawSketchyLine([
+      drawVariableLine([
         {x: -bw/2, y: -bh/2},
         {x: bw/2, y: -bh/2},
         {x: bw/2, y: bh/2},
@@ -416,97 +356,109 @@ export const DataOrbCanvas: React.FC<DataOrbCanvasProps> = ({
       ]);
 
       // Eyes
-      const eyeXOff = 45 * stretchRef.current;
-      const eyeY = -12 * squashRef.current;
-      const pupil = getPupilOffset(cx, cy, 6);
+      const eyeXOff = 50 * stretchRef.current;
+      const eyeY = -15 * squashRef.current;
+      
+      const mouse = mouseRef.current;
+      const pX = (mouse.x - cx) * 0.08;
+      const pY = (mouse.y - cy) * 0.08;
 
       [-1, 1].forEach(side => {
         const ex = side * eyeXOff;
         if (eyeScaleRef.current > 0.1) {
-          // Open Eyes
           ctx.fillStyle = 'white';
           ctx.beginPath();
-          ctx.arc(ex, eyeY, 22 * eyeScaleRef.current, 0, Math.PI*2);
+          ctx.arc(ex, eyeY, 24 * eyeScaleRef.current, 0, Math.PI * 2);
           ctx.fill();
           
-          ctx.strokeStyle = '#111111';
-          ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.arc(ex, eyeY, 22 * eyeScaleRef.current, 0, Math.PI*2);
+          ctx.arc(ex, eyeY, 24 * eyeScaleRef.current, 0, Math.PI * 2);
+          ctx.lineWidth = 3;
           ctx.stroke();
 
-          // Pupils
-          ctx.fillStyle = '#111111';
+          ctx.fillStyle = '#0F172A';
           ctx.beginPath();
-          ctx.arc(ex + pupil.px, eyeY + pupil.py, 9 * eyeScaleRef.current, 0, Math.PI*2);
+          ctx.arc(ex + pX, eyeY + pY, 12 * eyeScaleRef.current, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          // Sleeping Slits
-          drawSketchyLine([
-            {x: ex - 14, y: eyeY},
-            {x: ex + 14, y: eyeY}
+          drawVariableLine([
+            {x: ex - 18, y: eyeY},
+            {x: ex + 18, y: eyeY}
           ]);
         }
       });
 
-      // Sleeping Mask (slides up on awakening)
-      const maskY = -50 - maskYOffsetRef.current;
+      // Sleep Mask
+      const maskY = -55 - maskYOffsetRef.current;
       ctx.fillStyle = '#111111';
       ctx.beginPath();
-      ctx.roundRect(-90, maskY, 180, 55, 10);
+      ctx.roundRect(-95, maskY, 190, 60, 10);
       ctx.fill();
       
-      drawSketchyLine([
-        {x: -90, y: maskY},
-        {x: 90, y: maskY},
-        {x: 90, y: maskY + 55},
-        {x: -90, y: maskY + 55},
-        {x: -90, y: maskY}
+      drawVariableLine([
+        {x: -95, y: maskY},
+        {x: 95, y: maskY},
+        {x: 95, y: maskY + 60},
+        {x: -95, y: maskY + 60},
+        {x: -95, y: maskY}
       ]);
 
       // Straps
-      drawSketchyLine([{x: -90, y: maskY + 27}, {x: -115, y: maskY + 27}]);
-      drawSketchyLine([{x: 90, y: maskY + 27}, {x: 115, y: maskY + 27}]);
+      drawVariableLine([{x: -95, y: maskY + 30}, {x: -120, y: maskY + 30}]);
+      drawVariableLine([{x: 95, y: maskY + 30}, {x: 120, y: maskY + 30}]);
 
       ctx.restore();
+    };
 
-      // 3. Draw Zzz Particles
+    const render = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      timeRef.current += 0.05;
+
+      const mouse = mouseRef.current;
+      const state = stateRef.current;
+
       if (state === 'SLUMBER') {
-        // Spawn normal Zzz occasionally from head
-        if (Math.random() < 0.02) {
-          particlesRef.current.push(new ZParticle(cx + 45, cy - 60));
-        }
-
-        // Spawn trailing cursor particles
-        if (Math.random() < 0.15) {
-          // Spawn a particle at a random position, but it trails the mouse
-          const trailP = new ZParticle(cx + 45, cy - 60, true);
-          particlesRef.current.push(trailP);
-        }
+        targetXRef.current = 350;
+        targetYRef.current = 350 + Math.sin(timeRef.current * 0.4) * 20;
+        maskYOffsetRef.current += (0 - maskYOffsetRef.current) * 0.1;
+        eyeScaleRef.current += (0 - eyeScaleRef.current) * 0.1;
+        squashRef.current += (1 - squashRef.current) * 0.1;
+        stretchRef.current += (1 - stretchRef.current) * 0.1;
+      } else if (state === 'TRACKING') {
+        targetXRef.current = 350 + (mouse.x - 350) * 0.12;
+        targetYRef.current = 350 + (mouse.y - 350) * 0.12;
+        maskYOffsetRef.current += (70 - maskYOffsetRef.current) * 0.15;
+        eyeScaleRef.current += (1.1 - eyeScaleRef.current) * 0.15;
+        squashRef.current += (1 - squashRef.current) * 0.1;
+        stretchRef.current += (1 - stretchRef.current) * 0.1;
       }
 
-      particlesRef.current.forEach((p, idx) => {
-        if (state === 'SLUMBER') {
-          // If it's a cursor trail particle, apply distance velocity dampening towards the cursor
-          if (p.text !== 'Zzz') {
-            p.update(mouse.x, mouse.y);
-          } else {
-            p.update();
-          }
-        } else {
-          p.update();
-        }
+      // spring physics
+      const ax = (targetXRef.current - curXRef.current) * 0.08;
+      const ay = (targetYRef.current - curYRef.current) * 0.08;
+      vxRef.current = (vxRef.current + ax) * 0.82;
+      vyRef.current = (vyRef.current + ay) * 0.82;
+      curXRef.current += vxRef.current;
+      curYRef.current += vyRef.current;
 
-        // Draw Zzz
-        ctx.font = `bold ${p.size}px Syne`;
-        ctx.fillStyle = `rgba(99, 102, 241, ${p.opacity})`;
-        ctx.fillText(p.text, p.x, p.y);
-        
-        // Remove dead particles
-        if (p.life >= 1) {
-          particlesRef.current.splice(idx, 1);
-        }
-      });
+      // Draw everything
+      const dx = mouse.x - 350;
+      const dy = mouse.y - 350;
+      drawFloatingElements(dx, dy);
+      drawSketchyMascot();
+
+      // Render organic Zzz particles
+      if (state === 'SLUMBER') {
+        particlesRef.current.forEach(p => {
+          p.update();
+          
+          if (p.phase > 1) {
+            ctx.font = `bold ${p.size}px Syne`;
+            ctx.fillStyle = `rgba(139, 92, 246, ${Math.max(0, p.opacity)})`;
+            ctx.fillText('Zzz', p.x, p.y);
+          }
+        });
+      }
 
       animationFrameId = requestAnimationFrame(render);
     };
@@ -516,39 +468,50 @@ export const DataOrbCanvas: React.FC<DataOrbCanvasProps> = ({
     return () => {
       cancelAnimationFrame(animationFrameId);
     };
-  }, [state, getPupilOffset]);
+  }, []);
 
-  // Clean up Audio Context on unmount
+  // Snoring hum trigger on first interaction
   useEffect(() => {
+    const handleInitSnore = () => {
+      if (stateRef.current === 'SLUMBER') {
+        startSnoringSynth();
+      }
+    };
+    window.addEventListener('mousedown', handleInitSnore, { once: true });
     return () => {
       stopSnoringSynth();
+      window.removeEventListener('mousedown', handleInitSnore);
     };
   }, []);
 
   return (
-    <div ref={containerRef} className="relative w-full h-[500px] flex items-center justify-center select-none">
+    <div ref={containerRef} className="relative w-full h-[600px] flex items-center justify-center select-none" id="mascot-container">
       
-      {/* Speech Bubble */}
+      {/* Dream Cloud Bubble (Calibrated to image_b04f1e.png) */}
       <div
-        className={`absolute top-8 right-[10%] bg-white border-[2.5px] border-[#111111] px-6 py-4 rounded-3xl shadow-[4px_4px_0px_#111111] transition-all duration-300 font-headline font-extrabold text-sm max-w-[240px] text-[#111111] z-20 ${
-          showBubble ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-90 translate-y-2 pointer-events-none'
-        } before:content-[""] before:absolute before:bottom-[-10px] before:left-[25%] before:w-4 before:h-4 before:bg-white before:border-r-[2.5px] before:border-b-[2.5px] before:border-[#111111] before:rotate-45`}
+        className={`absolute top-[15%] right-0 bg-white border-[3px] border-[#0F172A] px-8 py-5 rounded-[2rem] shadow-[4px_4px_0px_0px_#0F172A] font-headline font-extrabold text-base text-[#0F172A] z-[60] max-w-[280px] transition-all duration-400 pointer-events-none ${
+          showBubble ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-90 translate-y-[10px]'
+        }`}
       >
         {bubbleText}
+        {/* Cloud bubbles for tail */}
+        <div className="absolute w-5 h-5 bg-white border-[3px] border-[#0F172A] rounded-full -bottom-3.5 left-[20%] shadow-[2px_2px_0px_0px_#0F172A]" />
+        <div className="absolute w-3 h-3 bg-white border-[3px] border-[#0F172A] rounded-full -bottom-7 left-[15%] shadow-[1px_1px_0px_0px_#0F172A]" />
       </div>
 
       <canvas
         ref={canvasRef}
-        width={600}
-        height={500}
+        width={700}
+        height={700}
         onClick={handleCanvasClick}
-        className="w-full h-full cursor-pointer max-w-[600px] max-h-[500px]"
+        className="w-full h-full cursor-pointer max-w-[700px] max-h-[700px] z-10"
+        id="mascot-canvas"
       />
       
-      {/* Click Hint */}
+      {/* Click Hint Overlay */}
       {state === 'SLUMBER' && (
-        <div className="absolute bottom-4 bg-white border-[1.5px] border-[#111111] px-3 py-1 font-mono text-[10px] font-bold uppercase shadow-[2px_2px_0px_#111111] rounded pointer-events-none animate-bounce">
-          Click Nappy 4 times to wake him up!
+        <div className="absolute bottom-4 bg-white border-[2.5px] border-[#0F172A] px-4 py-2 font-mono text-xs font-extrabold uppercase shadow-[3px_3px_0px_#0F172A] rounded-lg pointer-events-none animate-bounce z-20">
+          CLICK NAPPY 4 TIMES TO WAKE HIM UP!
         </div>
       )}
     </div>
