@@ -1,15 +1,55 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Cloud } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { Cloud, User as UserIcon } from 'lucide-react';
 import { Button } from '../ui/Button';
+
+interface User {
+  id: string;
+  email: string;
+  name?: string;
+  avatarUrl?: string;
+}
 
 export const Navbar: React.FC = () => {
   const pathname = usePathname();
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  // Check auth state on mount/pathname change
+  useEffect(() => {
+    const fetchMe = async () => {
+      try {
+        const res = await fetch('/api/v1/auth/me');
+        if (res.ok) {
+          const data = await res.json();
+          setUser(data.user);
+        } else {
+          setUser(null);
+        }
+      } catch (err) {
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchMe();
+  }, [pathname]);
 
   const isLinkActive = (path: string) => pathname === path;
+
+  // Intercept Security Check: redirect unauthenticated users trying to access profile
+  const handleProfileClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    if (!user) {
+      router.push('/login');
+    } else {
+      router.push('/profile');
+    }
+  };
 
   return (
     <nav className="fixed top-0 left-0 w-full z-50 bg-[#F9F9F7] border-b-[2.5px] border-[#111111] shadow-[0_4px_0_0_#111111] px-6 py-4 md:px-16">
@@ -50,19 +90,24 @@ export const Navbar: React.FC = () => {
 
         {/* Action Button & Avatar */}
         <div className="flex items-center gap-4">
-          <Link
+          <a
             href="/profile"
-            className="w-10 h-10 border-[2.5px] border-[#111111] shadow-[3px_3px_0px_#111111] rounded-md overflow-hidden bg-white hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[4px_4px_0px_#111111] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[2px_2px_0px_#111111] transition-all duration-75 flex items-center justify-center"
+            onClick={handleProfileClick}
+            className="w-10 h-10 border-[2.5px] border-[#111111] shadow-[3px_3px_0px_#111111] bg-white hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[4px_4px_0px_#111111] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[2px_2px_0px_#111111] transition-all duration-75 flex items-center justify-center rounded-none"
           >
-            <img
-              alt="Profile"
-              className="w-full h-full object-cover"
-              src="https://lh3.googleusercontent.com/aida/AP1WRLstebKR8BaT39beyAuCuRKY4WMDdcK3G1REGB_Sh1rh6A07kRwTkv9pfnm19Gk_Bpshj4MNeTUSva_1DmplkBdRVwPqBV1Lp4uB7Vz_h-dRChhJd_5UyQ40oGw41wyjXh29Hu5cibj2UOoi-CYBZh9vBvc7Y-b50MaMtcSuUXXJf_D9MR-OVQKapV2pJ6Hjj6t0gHvKaXh_6n2hI1_pRDTfvuy19ltytoiL4C4bWxnOuB0mx4Mp62ZZ-d4"
-            />
-          </Link>
+            {user?.avatarUrl ? (
+              <img
+                alt="Profile"
+                className="w-full h-full object-cover"
+                src={user.avatarUrl}
+              />
+            ) : (
+              <UserIcon className="w-5 h-5 text-[#111111]" />
+            )}
+          </a>
           
-          <Link href="/profile" className="no-underline">
-            <Button variant="primary" size="sm" className="hidden sm:inline-flex">
+          <Link href="/profile" onClick={handleProfileClick} className="no-underline">
+            <Button variant="primary" size="sm" className="hidden sm:inline-flex rounded-none">
               Add to Chrome
             </Button>
           </Link>

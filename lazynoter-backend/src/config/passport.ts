@@ -82,15 +82,15 @@ async function findOrCreateOAuthUser(
 
 // ---------------------------------------------------------------------------
 // Google OAuth 2.0 Strategy
+// Hard-coded callback URLs must match exactly what is registered in the
+// provider's OAuth app settings — any mismatch causes redirect_uri_mismatch.
 // ---------------------------------------------------------------------------
-const BACKEND_URL = process.env.BACKEND_URL ?? `http://localhost:${process.env.PORT ?? 8080}`;
-
 passport.use(
   new GoogleStrategy(
     {
       clientID: process.env.GOOGLE_CLIENT_ID?.trim() ?? "",
       clientSecret: process.env.GOOGLE_CLIENT_SECRET?.trim() ?? "",
-      callbackURL: `${BACKEND_URL}/api/v1/auth/google/callback`,
+      callbackURL: "http://localhost:8080/api/v1/auth/google/callback",
       scope: ["profile", "email"],
     },
     async (
@@ -115,7 +115,7 @@ passport.use(
     {
       clientID: process.env.GITHUB_CLIENT_ID?.trim() ?? "",
       clientSecret: process.env.GITHUB_CLIENT_SECRET?.trim() ?? "",
-      callbackURL: `${BACKEND_URL}/api/v1/auth/github/callback`,
+      callbackURL: "http://localhost:8080/api/v1/auth/github/callback",
       scope: ["user:email"],
     },
     async (
@@ -140,7 +140,7 @@ passport.use(
     {
       clientID: process.env.FACEBOOK_CLIENT_ID?.trim() ?? "",
       clientSecret: process.env.FACEBOOK_CLIENT_SECRET?.trim() ?? "",
-      callbackURL: `${BACKEND_URL}/api/v1/auth/facebook/callback`,
+      callbackURL: "http://localhost:8080/api/v1/auth/facebook/callback",
       profileFields: ["id", "emails", "displayName", "photos"],
       scope: ["email"],
     },

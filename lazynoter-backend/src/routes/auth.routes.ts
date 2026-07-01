@@ -157,11 +157,13 @@ function handleOAuthCallback(provider: string) {
           return;
         }
 
-        // Issue JWT cookie and redirect to frontend
-        const token = issueAuthCookie(res, user.id, user.email, user.provider);
+        // Set the JWT as an HTTP-Only cookie — token never exposed in the URL
+        issueAuthCookie(res, user.id, user.email, user.provider);
 
-        // Pass token as query param for SPA to read on landing (then discard from URL)
-        res.redirect(`${FRONTEND_URL}/auth/callback?token=${token}&provider=${user.provider}`);
+        // Redirect the browser directly to the profile workspace
+        // The cookie is already attached — no need to pass the token as a query param
+        console.log(`[OAuth:${provider}] User ${user.email} authenticated — redirecting to /profile`);
+        res.redirect(`${FRONTEND_URL}/profile`);
       }
     )(req, res, next);
   };
