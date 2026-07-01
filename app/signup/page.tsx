@@ -2,14 +2,22 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import OtpVerificationModal from '@/features/onboarding/components/OtpVerificationModal';
 
 export default function SignUp() {
+  const router = useRouter();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [nameFocused, setNameFocused] = useState(false);
   const [emailFocused, setEmailFocused] = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
+  
+  // OTP Modal State
+  const [isOtpOpen, setIsOtpOpen] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
   // Mascot tracking state
   const [pupilStyle, setPupilStyle] = useState({ transform: 'translate(0px, 0px)' });
@@ -88,7 +96,10 @@ export default function SignUp() {
 
           <div className="space-y-4">
             {/* Google Auth */}
-            <button className="w-full bg-white border-2 border-[#0F172A] py-3 px-6 flex items-center justify-center gap-3 retro-shadow retro-shadow-hover retro-shadow-active transition-all group cursor-pointer">
+            <button
+              onClick={() => { window.location.href = '/api/v1/auth/google'; }}
+              className="w-full bg-white border-2 border-[#0F172A] py-3 px-6 flex items-center justify-center gap-3 retro-shadow retro-shadow-hover retro-shadow-active transition-all group cursor-pointer"
+            >
               <svg className="w-5 h-5" viewBox="0 0 24 24">
                 <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"></path>
                 <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"></path>
@@ -101,7 +112,10 @@ export default function SignUp() {
             </button>
 
             {/* GitHub Auth */}
-            <button className="w-full bg-white border-2 border-[#0F172A] py-3 px-6 flex items-center justify-center gap-3 retro-shadow retro-shadow-hover retro-shadow-active transition-all group cursor-pointer">
+            <button
+              onClick={() => { window.location.href = '/api/v1/auth/github'; }}
+              className="w-full bg-white border-2 border-[#0F172A] py-3 px-6 flex items-center justify-center gap-3 retro-shadow retro-shadow-hover retro-shadow-active transition-all group cursor-pointer"
+            >
               <svg className="w-5 h-5 fill-[#0F172A]" viewBox="0 0 24 24">
                 <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22v3.293c0 .319.192.694.805.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path>
               </svg>
@@ -111,7 +125,10 @@ export default function SignUp() {
             </button>
 
             {/* Facebook Auth */}
-            <button className="w-full bg-white border-2 border-[#0F172A] py-3 px-6 flex items-center justify-center gap-3 retro-shadow retro-shadow-hover retro-shadow-active transition-all group cursor-pointer">
+            <button
+              onClick={() => { window.location.href = '/api/v1/auth/facebook'; }}
+              className="w-full bg-white border-2 border-[#0F172A] py-3 px-6 flex items-center justify-center gap-3 retro-shadow retro-shadow-hover retro-shadow-active transition-all group cursor-pointer"
+            >
               <svg className="w-5 h-5 fill-[#1877F2]" viewBox="0 0 24 24">
                 <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"></path>
               </svg>
@@ -126,7 +143,40 @@ export default function SignUp() {
               <div className="h-[2px] flex-1 bg-[#0F172A]/10"></div>
             </div>
 
-            <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
+            {submitError && (
+              <div className="w-full bg-[#FFE4E6] border-2 border-[#E11D48] text-[#E11D48] p-3 font-semibold text-xs text-center">
+                {submitError}
+              </div>
+            )}
+
+            <form
+              className="space-y-4"
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!email) {
+                  setSubmitError('Email address is required.');
+                  return;
+                }
+                setIsSubmitting(true);
+                setSubmitError(null);
+                try {
+                  const res = await fetch('/api/v1/auth/request-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email }),
+                  });
+                  const data = await res.json();
+                  if (!res.ok) {
+                    throw new Error(data.error || 'Failed to send OTP.');
+                  }
+                  setIsOtpOpen(true);
+                } catch (err: any) {
+                  setSubmitError(err.message || 'An error occurred.');
+                } finally {
+                  setIsSubmitting(false);
+                }
+              }}
+            >
               <div className="space-y-1">
                 <label className={`font-mono text-[10px] font-extrabold tracking-wider uppercase transition-colors duration-150 block px-1 ${nameFocused ? 'text-[#8b5cf6]' : 'text-[#0F172A]/80'}`}>
                   Full Name
@@ -154,6 +204,7 @@ export default function SignUp() {
                   onChange={(e) => setEmail(e.target.value)}
                   onFocus={() => setEmailFocused(true)}
                   onBlur={() => setEmailFocused(false)}
+                  required
                 />
               </div>
               
@@ -185,10 +236,24 @@ export default function SignUp() {
                 </label>
               </div>
 
-              <button className="w-full bg-[#0F172A] text-[#FAF9F6] py-3 px-6 font-mono text-[11px] font-extrabold tracking-wider border-2 border-[#0F172A] retro-shadow retro-shadow-hover retro-shadow-active mt-4 uppercase cursor-pointer" type="submit">
-                Join the collective
+              <button
+                disabled={isSubmitting}
+                className="w-full bg-[#0F172A] text-[#FAF9F6] py-3 px-6 font-mono text-[11px] font-extrabold tracking-wider border-2 border-[#0F172A] retro-shadow retro-shadow-hover retro-shadow-active mt-4 uppercase cursor-pointer"
+                type="submit"
+              >
+                {isSubmitting ? 'Sending verification...' : 'Join the collective'}
               </button>
             </form>
+
+            <OtpVerificationModal
+              isOpen={isOtpOpen}
+              email={email}
+              onClose={() => setIsOtpOpen(false)}
+              onSuccess={(token) => {
+                setIsOtpOpen(false);
+                router.push('/dashboard');
+              }}
+            />
 
             <p className="text-center font-body text-sm text-[#0F172A]/60 pt-4 font-semibold">
               Already a member?{' '}
