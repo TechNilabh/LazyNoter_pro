@@ -1,0 +1,42 @@
+// LazyNoter — Prisma Schema
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// User: Core identity record for all auth providers
+// ---------------------------------------------------------------------------
+model User {
+  id         String   @id @default(uuid())
+  email      String   @unique
+  name       String?
+  avatarUrl  String?
+  provider   String   @default("EMAIL") // EMAIL | GOOGLE | GITHUB | FACEBOOK
+  providerId String?  // External OAuth provider UID
+  isVerified Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([email])
+  @@index([provider, providerId])
+}
+
+// ---------------------------------------------------------------------------
+// OtpRecord: Short-lived verification codes (TTL: 10 minutes)
+// ---------------------------------------------------------------------------
+model OtpRecord {
+  id        String   @id @default(uuid())
+  email     String
+  code      String   // bcrypt-hashed 6-digit code
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([email])
+}
