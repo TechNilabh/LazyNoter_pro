@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import OtpVerificationModal from '@/features/onboarding/components/OtpVerificationModal';
+import { API_BASE_URL } from '@/lib/apiConfig';
 
 export default function SignUp() {
   const router = useRouter();
@@ -97,7 +98,7 @@ export default function SignUp() {
           <div className="space-y-4">
             {/* Google Auth */}
             <button
-              onClick={() => { window.location.href = '/api/v1/auth/google'; }}
+              onClick={() => { window.location.href = `${API_BASE_URL}/api/v1/auth/google`; }}
               className="w-full bg-white border-2 border-[#0F172A] py-3 px-6 flex items-center justify-center gap-3 retro-shadow retro-shadow-hover retro-shadow-active transition-all group cursor-pointer"
             >
               <svg className="w-5 h-5" viewBox="0 0 24 24">
@@ -113,7 +114,7 @@ export default function SignUp() {
 
             {/* GitHub Auth */}
             <button
-              onClick={() => { window.location.href = '/api/v1/auth/github'; }}
+              onClick={() => { window.location.href = `${API_BASE_URL}/api/v1/auth/github`; }}
               className="w-full bg-white border-2 border-[#0F172A] py-3 px-6 flex items-center justify-center gap-3 retro-shadow retro-shadow-hover retro-shadow-active transition-all group cursor-pointer"
             >
               <svg className="w-5 h-5 fill-[#0F172A]" viewBox="0 0 24 24">
@@ -126,7 +127,7 @@ export default function SignUp() {
 
             {/* Facebook Auth */}
             <button
-              onClick={() => { window.location.href = '/api/v1/auth/facebook'; }}
+              onClick={() => { window.location.href = `${API_BASE_URL}/api/v1/auth/facebook`; }}
               className="w-full bg-white border-2 border-[#0F172A] py-3 px-6 flex items-center justify-center gap-3 retro-shadow retro-shadow-hover retro-shadow-active transition-all group cursor-pointer"
             >
               <svg className="w-5 h-5 fill-[#1877F2]" viewBox="0 0 24 24">
@@ -160,10 +161,11 @@ export default function SignUp() {
                 setIsSubmitting(true);
                 setSubmitError(null);
                 try {
-                  const res = await fetch('/api/v1/auth/request-otp', {
+                  const res = await fetch(`${API_BASE_URL}/api/v1/auth/request-otp`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ email }),
+                    credentials: 'include',
                   });
                   const data = await res.json();
                   if (!res.ok) {

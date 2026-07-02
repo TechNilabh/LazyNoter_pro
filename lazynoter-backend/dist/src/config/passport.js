@@ -63,6 +63,7 @@ async function findOrCreateOAuthUser(provider, providerId, email, name, avatarUr
         return done(err);
     }
 }
+const BACKEND_URL = process.env.BACKEND_URL?.trim() || "http://localhost:8080";
 // ---------------------------------------------------------------------------
 // Google OAuth 2.0 Strategy
 // Hard-coded callback URLs must match exactly what is registered in the
@@ -71,7 +72,7 @@ async function findOrCreateOAuthUser(provider, providerId, email, name, avatarUr
 passport_1.default.use(new passport_google_oauth20_1.Strategy({
     clientID: process.env.GOOGLE_CLIENT_ID?.trim() ?? "",
     clientSecret: process.env.GOOGLE_CLIENT_SECRET?.trim() ?? "",
-    callbackURL: "http://localhost:8080/api/v1/auth/google/callback",
+    callbackURL: `${BACKEND_URL}/api/v1/auth/google/callback`,
     scope: ["profile", "email"],
 }, async (_accessToken, _refreshToken, profile, done) => {
     const email = profile.emails?.[0]?.value;
@@ -85,7 +86,7 @@ passport_1.default.use(new passport_google_oauth20_1.Strategy({
 passport_1.default.use(new passport_github2_1.Strategy({
     clientID: process.env.GITHUB_CLIENT_ID?.trim() ?? "",
     clientSecret: process.env.GITHUB_CLIENT_SECRET?.trim() ?? "",
-    callbackURL: "http://localhost:8080/api/v1/auth/github/callback",
+    callbackURL: `${BACKEND_URL}/api/v1/auth/github/callback`,
     scope: ["user:email"],
 }, async (_accessToken, _refreshToken, profile, done) => {
     const email = profile.emails?.[0]?.value;
@@ -99,7 +100,7 @@ passport_1.default.use(new passport_github2_1.Strategy({
 passport_1.default.use(new passport_facebook_1.Strategy({
     clientID: process.env.FACEBOOK_CLIENT_ID?.trim() ?? "",
     clientSecret: process.env.FACEBOOK_CLIENT_SECRET?.trim() ?? "",
-    callbackURL: "http://localhost:8080/api/v1/auth/facebook/callback",
+    callbackURL: `${BACKEND_URL}/api/v1/auth/facebook/callback`,
     profileFields: ["id", "emails", "displayName", "photos"],
     scope: ["email"],
 }, async (_accessToken, _refreshToken, profile, done) => {

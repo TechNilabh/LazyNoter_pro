@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Cloud, User as UserIcon } from 'lucide-react';
 import { Button } from '../ui/Button';
+import { API_BASE_URL } from '@/lib/apiConfig';
 
 interface User {
   id: string;
@@ -23,7 +24,9 @@ export const Navbar: React.FC = () => {
   useEffect(() => {
     const fetchMe = async () => {
       try {
-        const res = await fetch('/api/v1/auth/me');
+        const res = await fetch(`${API_BASE_URL}/api/v1/auth/me`, {
+          credentials: 'include'
+        });
         if (res.ok) {
           const data = await res.json();
           setUser(data.user);

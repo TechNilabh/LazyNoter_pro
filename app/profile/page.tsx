@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ProfileSetupView } from '@/features/onboarding/views/ProfileSetupView';
+import { API_BASE_URL } from '@/lib/apiConfig';
 
 export default function Profile() {
   const router = useRouter();
@@ -12,7 +13,9 @@ export default function Profile() {
   useEffect(() => {
     const checkAuth = async () => {
       try {
-        const res = await fetch('/api/v1/auth/me');
+        const res = await fetch(`${API_BASE_URL}/api/v1/auth/me`, {
+          credentials: 'include'
+        });
         if (res.ok) {
           setIsAuthenticated(true);
         } else {

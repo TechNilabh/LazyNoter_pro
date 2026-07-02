@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { API_BASE_URL } from '@/lib/apiConfig';
 
 interface OtpVerificationModalProps {
   email: string;
@@ -130,7 +131,7 @@ export default function OtpVerificationModal({
     setErrorMessage(null);
 
     try {
-      const res = await fetch('/api/v1/auth/verify-otp', {
+      const res = await fetch(`${API_BASE_URL}/api/v1/auth/verify-otp`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -139,6 +140,7 @@ export default function OtpVerificationModal({
           email,
           code: fullOtp,
         }),
+        credentials: 'include',
       });
 
       const data = await res.json();
@@ -166,12 +168,13 @@ export default function OtpVerificationModal({
     setIsResending(true);
     setErrorMessage(null);
     try {
-      const res = await fetch('/api/v1/auth/request-otp', {
+      const res = await fetch(`${API_BASE_URL}/api/v1/auth/request-otp`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ email }),
+        credentials: 'include',
       });
       if (!res.ok) {
         const data = await res.json();

@@ -80,6 +80,8 @@ async function findOrCreateOAuthUser(
   }
 }
 
+const BACKEND_URL = process.env.BACKEND_URL?.trim() || "http://localhost:8080";
+
 // ---------------------------------------------------------------------------
 // Google OAuth 2.0 Strategy
 // Hard-coded callback URLs must match exactly what is registered in the
@@ -90,7 +92,7 @@ passport.use(
     {
       clientID: process.env.GOOGLE_CLIENT_ID?.trim() ?? "",
       clientSecret: process.env.GOOGLE_CLIENT_SECRET?.trim() ?? "",
-      callbackURL: "http://localhost:8080/api/v1/auth/google/callback",
+      callbackURL: `${BACKEND_URL}/api/v1/auth/google/callback`,
       scope: ["profile", "email"],
     },
     async (
@@ -115,7 +117,7 @@ passport.use(
     {
       clientID: process.env.GITHUB_CLIENT_ID?.trim() ?? "",
       clientSecret: process.env.GITHUB_CLIENT_SECRET?.trim() ?? "",
-      callbackURL: "http://localhost:8080/api/v1/auth/github/callback",
+      callbackURL: `${BACKEND_URL}/api/v1/auth/github/callback`,
       scope: ["user:email"],
     },
     async (
@@ -140,7 +142,7 @@ passport.use(
     {
       clientID: process.env.FACEBOOK_CLIENT_ID?.trim() ?? "",
       clientSecret: process.env.FACEBOOK_CLIENT_SECRET?.trim() ?? "",
-      callbackURL: "http://localhost:8080/api/v1/auth/facebook/callback",
+      callbackURL: `${BACKEND_URL}/api/v1/auth/facebook/callback`,
       profileFields: ["id", "emails", "displayName", "photos"],
       scope: ["email"],
     },

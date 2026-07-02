@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { MascotCard } from "../components/MascotCard";
 import { Info, History, Bolt, Image as ImageIcon } from "lucide-react";
 import { useToast } from "@/components/ui/NotificationProvider";
+import { API_BASE_URL } from "@/lib/apiConfig";
 
 export const ProfileSetupView: React.FC = () => {
   const { showToast } = useToast();
@@ -31,7 +32,9 @@ export const ProfileSetupView: React.FC = () => {
   useEffect(() => {
     const loadProfile = async () => {
       try {
-        const res = await fetch("/api/v1/auth/me");
+        const res = await fetch(`${API_BASE_URL}/api/v1/auth/me`, {
+          credentials: "include"
+        });
         if (res.ok) {
           const data = await res.json();
           const u = data.user;
@@ -87,11 +90,12 @@ export const ProfileSetupView: React.FC = () => {
     e?.preventDefault();
     setIsInitializing(true);
     try {
-      const res = await fetch("/api/v1/auth/profile", {
+      const res = await fetch(`${API_BASE_URL}/api/v1/auth/profile`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify({
           fullName,
           role,
@@ -130,7 +134,10 @@ export const ProfileSetupView: React.FC = () => {
 
   const handleLogout = async () => {
     try {
-      const res = await fetch("/api/v1/auth/logout", { method: "POST" });
+      const res = await fetch(`${API_BASE_URL}/api/v1/auth/logout`, {
+        method: "POST",
+        credentials: "include"
+      });
       if (res.ok) {
         showToast("Logged out successfully.", "info");
         router.push("/login");
