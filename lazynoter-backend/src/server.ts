@@ -31,16 +31,16 @@ app.use(cookieParser());
 // ============================================================================
 const allowedOrigins = [
   "http://localhost:3000",
+  "https://lazy-noter-pro.vercel.app",
   ALLOWED_ORIGIN
 ].filter(Boolean);
 
 const corsOptions = {
   origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
-    // Allow internal server components, clean checks, or whitelisted domains
     if (!origin || allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
-      callback(new Error("CORS Security Barrier: Origin unauthorized by configuration rules"));
+      callback(new Error(`Blocked by CORS: ${origin} is not allowed.`));
     }
   },
   credentials: true,
