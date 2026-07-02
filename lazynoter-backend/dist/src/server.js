@@ -28,25 +28,26 @@ app.use((0, cookie_parser_1.default)());
 // ============================================================================
 // [2] CORS
 // ============================================================================
-app.use((0, cors_1.default)({
+const allowedOrigins = [
+    "http://localhost:3000",
+    ALLOWED_ORIGIN
+].filter(Boolean);
+const corsOptions = {
     origin: (origin, callback) => {
-        // Allow requests with no origin (curl, Postman, server-to-server)
-        if (!origin)
-            return callback(null, true);
-        if (origin === ALLOWED_ORIGIN)
-            return callback(null, true);
-        callback(new Error(`CORS: Origin '${origin}' is not allowed.`));
+        // Allow internal server components, clean checks, or whitelisted domains
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+        }
+        else {
+            callback(new Error("CORS Security Barrier: Origin unauthorized by configuration rules"));
+        }
     },
-    credentials: true, // Allow cookies to be sent cross-origin
-    methods: ["GET", "POST", "PUT", "OPTIONS"],
-    allowedHeaders: [
-        "Content-Type",
-        "Authorization",
-        "X-Requested-With",
-        "Accept",
-    ],
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "Accept"],
     optionsSuccessStatus: 200, // Some legacy browsers choke on 204
-}));
+};
+app.use((0, cors_1.default)(corsOptions));
 // ============================================================================
 // [3] SECURITY HEADERS (manual — no helmet dependency needed)
 // ============================================================================
