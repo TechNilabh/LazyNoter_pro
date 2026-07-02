@@ -1,4 +1,4 @@
-import { PrismaClient } from "../../generated/prisma/client";
+import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 const DATABASE_URL = process.env.DATABASE_URL;
@@ -46,7 +46,7 @@ prisma.$connect()
   .then(() => {
     console.log("[Prisma] Database connection established successfully.");
   })
-  .catch((err) => {
+  .catch((err: any) => {
     console.warn("[Prisma] Database connection warning (Neon cold-start retry pending):", err.message);
   });
 
