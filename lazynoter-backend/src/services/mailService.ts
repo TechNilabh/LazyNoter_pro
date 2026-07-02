@@ -82,25 +82,32 @@ function buildOtpEmailHtml(code: string): string {
 
           <!-- ── MASCOT TEAM ROW ──────────────────────────── -->
           <tr>
-            <td style="padding:28px 32px 0;border-bottom:2.5px solid #111111;">
+            <td style="padding:28px 32px 20px;border-bottom:2.5px solid #111111;background:#F9F9F7;">
               <table width="100%" cellpadding="0" cellspacing="0">
                 <tr>
 
-                  <!-- NAPPY — purple, sleeping mask -->
-                  <td width="33%" align="center" valign="bottom" style="padding-bottom:16px;">
-                    <table cellpadding="0" cellspacing="0" align="center">
-                      <!-- Ears -->
+                  <!-- ── NAPPY — Slate Purple ──────────────── -->
+                  <td width="33%" align="center" valign="bottom" style="padding-bottom:8px;">
+                    <table cellpadding="0" cellspacing="0" align="center" style="position:relative;">
+                      <!-- Ears Row -->
                       <tr>
-                        <td>
-                          <table cellpadding="0" cellspacing="0">
+                        <td align="center">
+                          <table cellpadding="0" cellspacing="0" style="width:76px;">
                             <tr>
-                              <td width="18" height="12"
-                                style="background:#8B5CF6;border:2px solid #111111;
-                                  border-radius:8px 8px 0 0;"></td>
-                              <td width="12"></td>
-                              <td width="18" height="12"
-                                style="background:#8B5CF6;border:2px solid #111111;
-                                  border-radius:8px 8px 0 0;"></td>
+                              <!-- Left Ear -->
+                              <td align="left">
+                                <div style="width:16px;height:12px;background:#8B5CF6;
+                                  border:3px solid #111111;border-radius:10px 10px 0 0;
+                                  transform:rotate(-15deg);margin-left:-2px;"></div>
+                              </td>
+                              <!-- Space -->
+                              <td></td>
+                              <!-- Right Ear -->
+                              <td align="right">
+                                <div style="width:16px;height:12px;background:#8B5CF6;
+                                  border:3px solid #111111;border-radius:10px 10px 0 0;
+                                  transform:rotate(15deg);margin-right:-2px;"></div>
+                              </td>
                             </tr>
                           </table>
                         </td>
@@ -108,63 +115,73 @@ function buildOtpEmailHtml(code: string): string {
                       <!-- Body -->
                       <tr>
                         <td>
-                          <table width="64" cellpadding="0" cellspacing="0"
-                            style="background:#8B5CF6;border:2.5px solid #111111;
-                              box-shadow:3px 3px 0 #111111;">
-                            <!-- Sleeping mask band -->
+                          <table width="70" cellpadding="0" cellspacing="0"
+                            style="background:#8B5CF6;border:3px solid #111111;
+                              border-radius:12px;box-shadow:4px 4px 0px #111111;overflow:hidden;">
+                            <!-- Top Spacer -->
+                            <tr><td height="12"></td></tr>
+                            <!-- Solid black horizontal mask band -->
                             <tr>
-                              <td height="18" style="background:#111111;"></td>
+                              <td style="background:#111111;padding:4px 0;text-align:center;">
+                                <!-- Thin white eye slits -->
+                                <table cellpadding="0" cellspacing="0" align="center" style="width:100%;">
+                                  <tr>
+                                    <td align="center" width="50%">
+                                      <div style="width:14px;height:2.5px;background:#FFFFFF;border-radius:2px;"></div>
+                                    </td>
+                                    <td align="center" width="50%">
+                                      <div style="width:14px;height:2.5px;background:#FFFFFF;border-radius:2px;"></div>
+                                    </td>
+                                  </tr>
+                                </table>
+                              </td>
                             </tr>
-                            <!-- Body bottom -->
-                            <tr>
-                              <td height="30" style="background:#8B5CF6;"></td>
-                            </tr>
+                            <!-- Body bottom spacer -->
+                            <tr><td height="36" style="background:#8B5CF6;"></td></tr>
                           </table>
                         </td>
                       </tr>
                     </table>
-                    <p style="margin:8px 0 0;font-size:9px;font-weight:800;
+                    <p style="margin:10px 0 0;font-size:10px;font-weight:900;
                       text-transform:uppercase;letter-spacing:1.5px;color:#111111;">Nappy</p>
                   </td>
 
-                  <!-- WAKEY — mustard yellow, antennae -->
-                  <td width="33%" align="center" valign="bottom" style="padding-bottom:16px;">
+                  <!-- ── WAKEY — Vibrant Mustard Yellow ───────── -->
+                  <td width="33%" align="center" valign="bottom" style="padding-bottom:8px;">
                     <table cellpadding="0" cellspacing="0" align="center">
-                      <!-- Antennae -->
+                      <!-- Antennae Row -->
                       <tr>
-                        <td>
-                          <table cellpadding="0" cellspacing="0">
+                        <td align="center">
+                          <table cellpadding="0" cellspacing="0" style="width:76px;margin-bottom:-2px;">
                             <tr>
-                              <td align="center">
-                                <!-- Left antenna -->
-                                <table cellpadding="0" cellspacing="0"
-                                  style="display:inline-table;margin-right:16px;">
+                              <!-- Left Antenna -->
+                              <td align="center" width="50%">
+                                <table cellpadding="0" cellspacing="0" align="center">
                                   <tr>
                                     <td align="center">
-                                      <div style="width:8px;height:8px;background:#E5C517;
-                                        border:2px solid #111111;border-radius:50%;"></div>
+                                      <div style="width:8px;height:8px;background:#8B5CF6;
+                                        border:2.5px solid #111111;border-radius:50%;"></div>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td align="center">
-                                      <div style="width:2px;height:10px;background:#111111;
-                                        margin:0 auto;"></div>
+                                      <div style="width:2.5px;height:12px;background:#111111;"></div>
                                     </td>
                                   </tr>
                                 </table>
-                                <!-- Right antenna -->
-                                <table cellpadding="0" cellspacing="0"
-                                  style="display:inline-table;">
+                              </td>
+                              <!-- Right Antenna -->
+                              <td align="center" width="50%">
+                                <table cellpadding="0" cellspacing="0" align="center">
                                   <tr>
                                     <td align="center">
-                                      <div style="width:8px;height:8px;background:#E5C517;
-                                        border:2px solid #111111;border-radius:50%;"></div>
+                                      <div style="width:8px;height:8px;background:#8B5CF6;
+                                        border:2.5px solid #111111;border-radius:50%;"></div>
                                     </td>
                                   </tr>
                                   <tr>
                                     <td align="center">
-                                      <div style="width:2px;height:10px;background:#111111;
-                                        margin:0 auto;"></div>
+                                      <div style="width:2.5px;height:12px;background:#111111;"></div>
                                     </td>
                                   </tr>
                                 </table>
@@ -176,64 +193,91 @@ function buildOtpEmailHtml(code: string): string {
                       <!-- Body -->
                       <tr>
                         <td>
-                          <table width="64" cellpadding="0" cellspacing="0"
-                            style="background:#E5C517;border:2.5px solid #111111;
-                              box-shadow:3px 3px 0 #111111;">
-                            <!-- Eyes row -->
+                          <table width="70" cellpadding="0" cellspacing="0"
+                            style="background:#E5C517;border:3px solid #111111;
+                              border-radius:12px;box-shadow:4px 4px 0px #111111;overflow:hidden;">
+                            <!-- Top Spacer -->
+                            <tr><td height="12"></td></tr>
+                            <!-- Mask holding wide circular eyes with crisp black pupils -->
                             <tr>
-                              <td style="padding:10px 10px 4px;text-align:center;">
-                                <span style="display:inline-block;width:10px;height:10px;
-                                  background:#111111;border-radius:50%;margin:0 4px;"></span>
-                                <span style="display:inline-block;width:10px;height:10px;
-                                  background:#111111;border-radius:50%;margin:0 4px;"></span>
+                              <td style="background:#111111;padding:3px 0;text-align:center;">
+                                <table cellpadding="0" cellspacing="0" align="center" style="width:100%;">
+                                  <tr>
+                                    <td align="center" width="50%">
+                                      <!-- Wide eye left -->
+                                      <div style="width:15px;height:15px;background:#FFFFFF;
+                                        border-radius:50%;position:relative;display:inline-block;
+                                        text-align:center;vertical-align:middle;">
+                                        <div style="width:6px;height:6px;background:#111111;
+                                          border-radius:50%;margin-top:4.5px;display:inline-block;"></div>
+                                      </div>
+                                    </td>
+                                    <td align="center" width="50%">
+                                      <!-- Wide eye right -->
+                                      <div style="width:15px;height:15px;background:#FFFFFF;
+                                        border-radius:50%;position:relative;display:inline-block;
+                                        text-align:center;vertical-align:middle;">
+                                        <div style="width:6px;height:6px;background:#111111;
+                                          border-radius:50%;margin-top:4.5px;display:inline-block;"></div>
+                                      </div>
+                                    </td>
+                                  </tr>
+                                </table>
                               </td>
                             </tr>
-                            <!-- Body bottom -->
-                            <tr>
-                              <td height="22" style="background:#E5C517;"></td>
-                            </tr>
+                            <!-- Body bottom spacer -->
+                            <tr><td height="36" style="background:#E5C517;"></td></tr>
                           </table>
                         </td>
                       </tr>
                     </table>
-                    <p style="margin:8px 0 0;font-size:9px;font-weight:800;
+                    <p style="margin:10px 0 0;font-size:10px;font-weight:900;
                       text-transform:uppercase;letter-spacing:1.5px;color:#111111;">Wakey</p>
                   </td>
 
-                  <!-- DROWSY — deep blue, dreamy Z's -->
-                  <td width="33%" align="center" valign="bottom" style="padding-bottom:16px;">
+                  <!-- ── DROWSY — Deep Royal Blue ───────────── -->
+                  <td width="33%" align="center" valign="bottom" style="padding-bottom:8px;">
                     <table cellpadding="0" cellspacing="0" align="center">
-                      <!-- Z cloud -->
-                      <tr>
-                        <td style="padding-bottom:4px;text-align:right;padding-right:4px;">
-                          <span style="font-size:14px;font-weight:900;color:#3B82F6;
-                            letter-spacing:-1px;">Zzz</span>
-                        </td>
-                      </tr>
                       <!-- Body -->
                       <tr>
                         <td>
-                          <table width="64" cellpadding="0" cellspacing="0"
-                            style="background:#2563EB;border:2.5px solid #111111;
-                              box-shadow:3px 3px 0 #111111;">
-                            <!-- Half-closed eyes (drowsy slits) -->
-                            <tr>
-                              <td style="padding:12px 10px 4px;text-align:center;">
-                                <span style="display:inline-block;width:14px;height:4px;
-                                  background:#111111;border-radius:2px;margin:0 3px;"></span>
-                                <span style="display:inline-block;width:14px;height:4px;
-                                  background:#111111;border-radius:2px;margin:0 3px;"></span>
-                              </td>
-                            </tr>
-                            <!-- Body bottom -->
-                            <tr>
-                              <td height="22" style="background:#2563EB;"></td>
-                            </tr>
-                          </table>
+                          <!-- Wrap in helper to allow absolute positioning of bubble -->
+                          <div style="position:relative;width:76px;height:72px;">
+                            <!-- Royal Blue soft-cornered body -->
+                            <table width="70" cellpadding="0" cellspacing="0"
+                              style="background:#1E40AF;border:3px solid #111111;
+                                border-radius:12px;box-shadow:4px 4px 0px #111111;overflow:hidden;
+                                position:absolute;top:0;left:0;z-index:5;">
+                              <!-- Top Spacer -->
+                              <tr><td height="12"></td></tr>
+                              <!-- Mask holding sleepy eye slits -->
+                              <tr>
+                                <td style="background:#111111;padding:4px 0;text-align:center;">
+                                  <table cellpadding="0" cellspacing="0" align="center" style="width:100%;">
+                                    <tr>
+                                      <td align="center" width="50%">
+                                        <div style="width:14px;height:2.5px;background:#FFFFFF;border-radius:1px;"></div>
+                                      </td>
+                                      <td align="center" width="50%">
+                                        <div style="width:14px;height:2.5px;background:#FFFFFF;border-radius:1px;"></div>
+                                      </td>
+                                    </tr>
+                                  </table>
+                                </td>
+                              </tr>
+                              <!-- Body bottom spacer -->
+                              <tr><td height="36" style="background:#1E40AF;"></td></tr>
+                            </table>
+
+                            <!-- Translucent light-blue circular breathing bubble overlay -->
+                            <div style="position:absolute;bottom:-4px;right:-4px;width:24px;height:24px;
+                              background:rgba(147, 197, 253, 0.75);border:2px solid #111111;
+                              border-radius:50%;z-index:10;box-shadow:1px 1px 0px #111111;"></div>
+                          </div>
                         </td>
                       </tr>
                     </table>
-                    <p style="margin:8px 0 0;font-size:9px;font-weight:800;
+                    <p style="margin:10px 0 0;font-size:10px;font-weight:900;
                       text-transform:uppercase;letter-spacing:1.5px;color:#111111;">Drowsy</p>
                   </td>
 

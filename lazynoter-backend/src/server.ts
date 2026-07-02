@@ -19,9 +19,9 @@ const app = express();
 // [1] CORE MIDDLEWARE
 // ============================================================================
 
-// JSON body parser — 10kb limit prevents large payload DoS
-app.use(express.json({ limit: "10kb" }));
-app.use(express.urlencoded({ extended: true, limit: "10kb" }));
+// JSON body parser — increased limit to 10mb for base64 image uploads
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
 // Cookie parser — required for reading HTTP-Only auth_token cookie
 app.use(cookieParser());
@@ -31,14 +31,14 @@ app.use(cookieParser());
 // ============================================================================
 app.use(
   cors({
-    origin: (origin, callback) => {
+    origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
       // Allow requests with no origin (curl, Postman, server-to-server)
       if (!origin) return callback(null, true);
       if (origin === ALLOWED_ORIGIN) return callback(null, true);
       callback(new Error(`CORS: Origin '${origin}' is not allowed.`));
     },
     credentials: true,              // Allow cookies to be sent cross-origin
-    methods: ["GET", "POST", "OPTIONS"],
+    methods: ["GET", "POST", "PUT", "OPTIONS"],
     allowedHeaders: [
       "Content-Type",
       "Authorization",
@@ -52,7 +52,7 @@ app.use(
 // ============================================================================
 // [3] SECURITY HEADERS (manual — no helmet dependency needed)
 // ============================================================================
-app.use((_req, res, next) => {
+app.use((_req: any, res: any, next?: any) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("X-Frame-Options", "DENY");
   res.setHeader("X-XSS-Protection", "1; mode=block");
@@ -80,7 +80,7 @@ app.use(passport.initialize());
 // ============================================================================
 
 // Health check — unauthenticated, not rate-limited
-app.get("/health", (_req, res) => {
+app.get("/health", (_req: any, res: any) => {
   res.status(200).json({
     status: "ok",
     service: "lazynoter-auth",
@@ -95,7 +95,7 @@ app.use("/api/v1/auth", authLimiter, authRoutes);
 // ============================================================================
 // [6] 404 HANDLER
 // ============================================================================
-app.use((_req, res) => {
+app.use((_req: any, res: any) => {
   res.status(404).json({ error: "Route not found." });
 });
 

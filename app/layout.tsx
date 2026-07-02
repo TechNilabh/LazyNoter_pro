@@ -27,6 +27,8 @@ export const metadata: Metadata = {
   description: "The Chrome extension that captures visual context, builds timelines, and injects structured wisdom into Notion while you nap.",
 };
 
+import { NotificationProvider } from "@/components/ui/NotificationProvider";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -41,16 +43,18 @@ export default function RootLayout({
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" />
       </head>
       <body className="min-h-full flex flex-col bg-[#F9F9F7]">
-        {/* Global Navbar */}
-        <Navbar />
-        
-        {/* Main Content Router */}
-        <main className="flex-grow pt-[88px]">
-          {children}
-        </main>
+        <NotificationProvider>
+          {/* Global Navbar */}
+          <Navbar />
+          
+          {/* Main Content Router */}
+          <main className="flex-grow pt-[88px]">
+            {children}
+          </main>
 
-        {/* Global Footer */}
-        <Footer />
+          {/* Global Footer */}
+          <Footer />
+        </NotificationProvider>
       </body>
     </html>
   );

@@ -202,6 +202,11 @@ router.get("/me", authMiddleware, async (req: Request, res: Response): Promise<v
         email: true,
         name: true,
         avatarUrl: true,
+        role: true,
+        notionUrl: true,
+        focusMode: true,
+        instantSync: true,
+        selectedMascot: true,
         provider: true,
         isVerified: true,
         createdAt: true,
@@ -217,6 +222,60 @@ router.get("/me", authMiddleware, async (req: Request, res: Response): Promise<v
   } catch (err) {
     console.error("[Me] Error:", err);
     res.status(500).json({ error: "Failed to retrieve user profile." });
+  }
+});
+
+/**
+ * PUT /api/v1/auth/profile
+ * Protected: requires valid JWT
+ * Updates profile fields (name, role, notionUrl, focusMode, instantSync, selectedMascot, and base64 avatarUrl).
+ */
+router.put("/profile", authMiddleware, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { userId } = req.currentUser!;
+    const { fullName, role, notionUrl, focusMode, instantSync, selectedMascot, avatar } = req.body as {
+      fullName?: string;
+      role?: string;
+      notionUrl?: string;
+      focusMode?: boolean;
+      instantSync?: boolean;
+      selectedMascot?: string;
+      avatar?: string; // Expect base64 data URL
+    };
+
+    const updatedUser = await prisma.user.update({
+      where: { id: userId },
+      data: {
+        ...(fullName !== undefined ? { name: fullName } : {}),
+        ...(role !== undefined ? { role } : {}),
+        ...(notionUrl !== undefined ? { notionUrl } : {}),
+        ...(focusMode !== undefined ? { focusMode } : {}),
+        ...(instantSync !== undefined ? { instantSync } : {}),
+        ...(selectedMascot !== undefined ? { selectedMascot } : {}),
+        ...(avatar !== undefined ? { avatarUrl: avatar } : {}),
+      },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        avatarUrl: true,
+        role: true,
+        notionUrl: true,
+        focusMode: true,
+        instantSync: true,
+        selectedMascot: true,
+        provider: true,
+        isVerified: true,
+      }
+    });
+
+    res.status(200).json({
+      message: "Profile updated successfully.",
+      user: updatedUser,
+    });
+  } catch (err) {
+    console.error("[ProfileUpdate] Error:", err);
+    res.status(500).json({ error: "Failed to update user profile." });
   }
 });
 

@@ -95,6 +95,7 @@ export const MascotCard: React.FC<MascotCardProps> = ({
     x: [0, -2, 2, -2, 2, 0],
     y: [0, 1, -1, 1, -1, 0],
     transition: {
+      type: "keyframes" as const,
       duration: 0.15,
       repeat: Infinity,
       ease: 'linear' as const
@@ -126,14 +127,14 @@ export const MascotCard: React.FC<MascotCardProps> = ({
             <div className="absolute top-2 right-4 flex flex-col gap-1 opacity-60">
               <motion.span
                 animate={{ y: [-2, -12], opacity: [0, 1, 0], x: [0, 5] }}
-                transition={{ duration: 2, repeat: Infinity, delay: 0 }}
+                transition={{ type: "keyframes", duration: 2, repeat: Infinity, delay: 0 }}
                 className="font-headline text-[10px] text-[#6366F1] font-bold"
               >
                 z
               </motion.span>
               <motion.span
                 animate={{ y: [-2, -14], opacity: [0, 1, 0], x: [0, -5] }}
-                transition={{ duration: 2, repeat: Infinity, delay: 0.7 }}
+                transition={{ type: "keyframes", duration: 2, repeat: Infinity, delay: 0.7 }}
                 className="font-headline text-[12px] text-[#6366F1] font-bold"
               >
                 Z
@@ -142,7 +143,7 @@ export const MascotCard: React.FC<MascotCardProps> = ({
 
             <motion.div
               animate={isHovered ? { y: [0, -4, 0] } : { y: 0 }}
-              transition={{ duration: 2, repeat: Infinity }}
+              transition={{ type: "keyframes", duration: 2, repeat: Infinity }}
               className="w-20 h-20 bg-[#6366F1] border-[2.5px] border-[#111111] rounded-xl relative flex flex-col items-center shadow-[4px_4px_0px_#111111]"
             >
               <div className="absolute -top-2.5 -left-1 w-6 h-5 bg-[#6366F1] border-[2.5px] border-[#111111] rounded-lg"></div>
@@ -219,6 +220,7 @@ export const MascotCard: React.FC<MascotCardProps> = ({
                 opacity: [0, 0.8, 0.8, 0],
               }}
               transition={{
+                type: "keyframes",
                 duration: 3.5,
                 repeat: Infinity,
                 ease: 'easeInOut',
@@ -228,7 +230,7 @@ export const MascotCard: React.FC<MascotCardProps> = ({
 
             <motion.div
               animate={isHovered ? { rotate: [0, -5, 5, 0] } : {}}
-              transition={{ duration: 0.5 }}
+              transition={{ type: "keyframes", duration: 0.5 }}
               className="w-20 h-20 bg-[#1E3A8A] border-[2.5px] border-[#111111] rounded-xl relative flex flex-col items-center shadow-[4px_4px_0px_#111111]"
             >
               <div className="absolute -top-2.5 -left-1 w-6 h-5 bg-[#1E3A8A] border-[2.5px] border-[#111111] rounded-lg"></div>

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -227,12 +227,12 @@ export default function OtpVerificationModal({
                       }
                     : mascotState === 'idle'
                     ? { scale: [1, 1.03, 1] }
-                    : {} // typing uses spring physics for ear twitches
+                    : {} // typing uses keyframe twitches
                 }
                 transition={
                   mascotState === 'idle'
                     ? { repeat: Infinity, duration: 3, ease: 'easeInOut' }
-                    : { duration: 0.5 }
+                    : { type: "keyframes", ease: "easeInOut", duration: 0.4 }
                 }
                 className="relative w-32 h-32 bg-[#8B5CF6] border-[2.5px] border-[#111111] rounded-2xl flex items-center justify-center overflow-visible shadow-[5px_5px_0px_#111111]"
               >
@@ -243,7 +243,7 @@ export default function OtpVerificationModal({
                       ? { rotate: [-12, -22, -12], y: [0, -4, 0] }
                       : {}
                   }
-                  transition={{ type: 'spring', stiffness: 300, damping: 10 }}
+                  transition={{ type: "keyframes", ease: "easeInOut", duration: 0.4 }}
                   className="absolute -top-5 -left-3 w-9 h-6 bg-[#8B5CF6] border-[2.5px] border-[#111111] rounded-t-full -rotate-12 -z-10"
                 />
 
@@ -254,7 +254,7 @@ export default function OtpVerificationModal({
                       ? { rotate: [12, 22, 12], y: [0, -4, 0] }
                       : {}
                   }
-                  transition={{ type: 'spring', stiffness: 300, damping: 10 }}
+                  transition={{ type: "keyframes", ease: "easeInOut", duration: 0.4 }}
                   className="absolute -top-5 -right-3 w-9 h-6 bg-[#8B5CF6] border-[2.5px] border-[#111111] rounded-t-full rotate-12 -z-10"
                 />
 
@@ -267,7 +267,7 @@ export default function OtpVerificationModal({
                       ? { backgroundColor: '#FF6B00' }
                       : { y: 0 }
                   }
-                  transition={{ type: 'spring', stiffness: 200, damping: 15 }}
+                  transition={{ type: "keyframes", ease: "easeInOut", duration: 0.4 }}
                   className="absolute w-full h-9 bg-[#111111] flex items-center justify-center gap-4 overflow-visible"
                 >
                   {/* Left Eye */}

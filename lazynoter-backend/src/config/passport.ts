@@ -96,8 +96,8 @@ passport.use(
     async (
       _accessToken: string,
       _refreshToken: string,
-      profile: GoogleProfile,
-      done: VerifyCallback
+      profile: any,
+      done: any
     ) => {
       const email = profile.emails?.[0]?.value;
       const name = profile.displayName;
@@ -121,8 +121,8 @@ passport.use(
     async (
       _accessToken: string,
       _refreshToken: string,
-      profile: GitHubProfile,
-      done: VerifyCallback
+      profile: any,
+      done: any
     ) => {
       const email = profile.emails?.[0]?.value;
       const name = profile.displayName ?? profile.username;
@@ -147,8 +147,8 @@ passport.use(
     async (
       _accessToken: string,
       _refreshToken: string,
-      profile: FacebookProfile,
-      done: VerifyCallback
+      profile: any,
+      done: any
     ) => {
       const email = profile.emails?.[0]?.value;
       const name = profile.displayName;

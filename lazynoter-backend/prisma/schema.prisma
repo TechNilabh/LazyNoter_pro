@@ -18,6 +18,11 @@ model User {
   email      String   @unique
   name       String?
   avatarUrl  String?
+  role       String?
+  notionUrl  String?
+  focusMode  Boolean  @default(true)
+  instantSync Boolean @default(false)
+  selectedMascot String @default("nappy")
   provider   String   @default("EMAIL") // EMAIL | GOOGLE | GITHUB | FACEBOOK
   providerId String?  // External OAuth provider UID
   isVerified Boolean  @default(false)
