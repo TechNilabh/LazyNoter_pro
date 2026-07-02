@@ -239,7 +239,13 @@ router.put("/profile", authMiddleware_1.authMiddleware, async (req, res) => {
  * Clears the HTTP-Only auth_token cookie.
  */
 router.post("/logout", (_req, res) => {
-    res.clearCookie("auth_token", { path: "/" });
+    // Must pass matching options so the browser honours the clear instruction
+    res.clearCookie("auth_token", {
+        httpOnly: true,
+        secure: IS_PRODUCTION,
+        sameSite: (IS_PRODUCTION ? "none" : "lax"),
+        path: "/",
+    });
     res.status(200).json({ message: "Logged out successfully." });
 });
 exports.default = router;
