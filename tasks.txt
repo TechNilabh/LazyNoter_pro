@@ -1,1 +1,4 @@
-Building a meet web extension with note taking and summarising capabilities,
+issues to fix:
+1.facebook oauth fail
+2.github oauth fail refirection issues
+3. email mfa failing check brevo
