@@ -66,15 +66,15 @@ async function findOrCreateOAuthUser(provider, providerId, email, name, avatarUr
 const BACKEND_URL = process.env.BACKEND_URL?.trim() || "http://localhost:8080";
 // ---------------------------------------------------------------------------
 // Google OAuth 2.0 Strategy
-// Hard-coded callback URLs must match exactly what is registered in the
-// provider's OAuth app settings — any mismatch causes redirect_uri_mismatch.
+// Hard-coded callback URLs are replaced by dynamic env callback URLs to prevent redirect_uri_mismatch.
 // ---------------------------------------------------------------------------
 passport_1.default.use(new passport_google_oauth20_1.Strategy({
     clientID: process.env.GOOGLE_CLIENT_ID?.trim() ?? "",
     clientSecret: process.env.GOOGLE_CLIENT_SECRET?.trim() ?? "",
-    callbackURL: `${BACKEND_URL}/api/v1/auth/google/callback`,
+    callbackURL: process.env.GOOGLE_CALLBACK_URL?.trim() || `${BACKEND_URL}/api/v1/auth/google/callback`,
     scope: ["profile", "email"],
-}, async (_accessToken, _refreshToken, profile, done) => {
+    passReqToCallback: true,
+}, async (_req, _accessToken, _refreshToken, profile, done) => {
     const email = profile.emails?.[0]?.value;
     const name = profile.displayName;
     const avatarUrl = profile.photos?.[0]?.value;
@@ -86,9 +86,10 @@ passport_1.default.use(new passport_google_oauth20_1.Strategy({
 passport_1.default.use(new passport_github2_1.Strategy({
     clientID: process.env.GITHUB_CLIENT_ID?.trim() ?? "",
     clientSecret: process.env.GITHUB_CLIENT_SECRET?.trim() ?? "",
-    callbackURL: `${BACKEND_URL}/api/v1/auth/github/callback`,
+    callbackURL: process.env.GITHUB_CALLBACK_URL?.trim() || `${BACKEND_URL}/api/v1/auth/github/callback`,
     scope: ["user:email"],
-}, async (_accessToken, _refreshToken, profile, done) => {
+    passReqToCallback: true,
+}, async (_req, _accessToken, _refreshToken, profile, done) => {
     const email = profile.emails?.[0]?.value;
     const name = profile.displayName ?? profile.username;
     const avatarUrl = profile.photos?.[0]?.value;
@@ -100,10 +101,11 @@ passport_1.default.use(new passport_github2_1.Strategy({
 passport_1.default.use(new passport_facebook_1.Strategy({
     clientID: process.env.FACEBOOK_CLIENT_ID?.trim() ?? "",
     clientSecret: process.env.FACEBOOK_CLIENT_SECRET?.trim() ?? "",
-    callbackURL: `${BACKEND_URL}/api/v1/auth/facebook/callback`,
+    callbackURL: process.env.FACEBOOK_CALLBACK_URL?.trim() || `${BACKEND_URL}/api/v1/auth/facebook/callback`,
     profileFields: ["id", "emails", "displayName", "photos"],
     scope: ["email"],
-}, async (_accessToken, _refreshToken, profile, done) => {
+    passReqToCallback: true,
+}, async (_req, _accessToken, _refreshToken, profile, done) => {
     const email = profile.emails?.[0]?.value;
     const name = profile.displayName;
     const avatarUrl = profile.photos?.[0]?.value;

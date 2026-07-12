@@ -61,6 +61,16 @@ router.post("/request-otp", rateLimiter_1.otpLimiter, async (req, res) => {
     }
     catch (err) {
         console.error("[RequestOtp] Error:", err);
+        // Distinguish email delivery failures from other internal errors
+        const isEmailError = err?.message?.includes("Email delivery failed") ||
+            err?.message?.includes("SMTP") ||
+            err?.message?.includes("unreachable");
+        if (isEmailError) {
+            res.status(503).json({
+                error: "Email service temporarily unavailable. Please try again in a few minutes.",
+            });
+            return;
+        }
         res.status(500).json({ error: "Failed to send verification code. Please try again." });
     }
 });

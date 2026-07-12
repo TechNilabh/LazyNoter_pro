@@ -65,8 +65,22 @@ router.post(
       res.status(200).json({
         message: "Verification code sent. Check your email — it expires in 10 minutes.",
       });
-    } catch (err) {
+    } catch (err: any) {
       console.error("[RequestOtp] Error:", err);
+
+      // Distinguish email delivery failures from other internal errors
+      const isEmailError =
+        err?.message?.includes("Email delivery failed") ||
+        err?.message?.includes("SMTP") ||
+        err?.message?.includes("unreachable");
+
+      if (isEmailError) {
+        res.status(503).json({
+          error: "Email service temporarily unavailable. Please try again in a few minutes.",
+        });
+        return;
+      }
+
       res.status(500).json({ error: "Failed to send verification code. Please try again." });
     }
   }

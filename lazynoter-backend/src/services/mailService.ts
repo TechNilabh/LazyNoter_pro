@@ -376,6 +376,50 @@ function buildOtpEmailHtml(code: string): string {
 // sendOtpEmail — Main export
 // Falls back to stdout console debug mode when SMTP is not configured
 // ---------------------------------------------------------------------------
+
+// ⚠️  CLOUD-HOST WARNING ────────────────────────────────────────────────────
+// Gmail SMTP (smtp.gmail.com:587) is frequently unreachable from cloud hosts
+// like Render because they block outbound SMTP ports (25, 465, 587) on free
+// plans to prevent spam.  Symptoms: ETIMEDOUT on CONN.
+//
+// Even with a valid Google App Password this will fail if Render blocks the port.
+//
+// RECOMMENDED MIGRATION: Switch to a transactional email API that uses HTTPS
+// (port 443) — completely immune to SMTP port-blocking:
+//   • Resend       → https://resend.com          (generous free tier, great DX)
+//   • SendGrid     → https://sendgrid.com
+//   • Mailgun      → https://mailgun.com
+//   • Brevo        → https://brevo.com
+//
+// Replace this service with their Node.js SDK and set RESEND_API_KEY (or
+// equivalent) as an env var on Render instead of SMTP_* vars.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const SMTP_SEND_TIMEOUT_MS = 10_000; // 10 s — fail fast instead of hanging
+
+/** Wraps sendMail in a hard timeout so a stalled SMTP connection fails cleanly. */
+async function sendMailWithTimeout(options: nodemailer.SendMailOptions): Promise<void> {
+  if (!transporter) throw new Error("[MailService] Transporter not initialised.");
+
+  const sendPromise = transporter.sendMail(options);
+
+  const timeoutPromise = new Promise<never>((_, reject) =>
+    setTimeout(
+      () =>
+        reject(
+          new Error(
+            "SMTP connection timed out after 10 s. " +
+            "Render likely blocks outbound SMTP port 587/465. " +
+            "Migrate to a transactional email API (Resend, SendGrid, Mailgun)."
+          )
+        ),
+      SMTP_SEND_TIMEOUT_MS
+    )
+  );
+
+  await Promise.race([sendPromise, timeoutPromise]);
+}
+
 export async function sendOtpEmail(to: string, code: string): Promise<void> {
   if (!isSmtpConfigured || !transporter) {
     // ── SMTP FALLBACK: Terminal Debug Mode ──────────────────────────────────
@@ -390,13 +434,37 @@ export async function sendOtpEmail(to: string, code: string): Promise<void> {
   }
 
   // ── SMTP: Send real email ─────────────────────────────────────────────────
-  await transporter.sendMail({
-    from: smtpFrom,
-    to,
-    subject: `${code} — Your LazyNoter Verification Code`,
-    text: `Your LazyNoter verification code is: ${code}\n\nThis code expires in 10 minutes.\n\nIf you did not request this, please ignore this email.`,
-    html: buildOtpEmailHtml(code),
-  });
+  try {
+    await sendMailWithTimeout({
+      from: smtpFrom,
+      to,
+      subject: `${code} — Your LazyNoter Verification Code`,
+      text: `Your LazyNoter verification code is: ${code}\n\nThis code expires in 10 minutes.\n\nIf you did not request this, please ignore this email.`,
+      html: buildOtpEmailHtml(code),
+    });
+    console.log(`[MailService] OTP email sent successfully to: ${to}`);
+  } catch (err: any) {
+    const isTimeout = err?.message?.includes("timed out");
+    const isSmtpBlock =
+      err?.code === "ETIMEDOUT" ||
+      err?.code === "ECONNREFUSED" ||
+      err?.command === "CONN";
 
-  console.log(`[MailService] OTP email sent successfully to: ${to}`);
+    if (isTimeout || isSmtpBlock) {
+      console.error(
+        "[MailService] SMTP blocked/unreachable. " +
+        "Render may be blocking outbound port 587. " +
+        "Consider migrating to Resend/SendGrid HTTPS API.\n",
+        err?.message
+      );
+      throw new Error(
+        "Email delivery failed: SMTP server unreachable. " +
+        "Please try again later or contact support."
+      );
+    }
+
+    console.error("[MailService] Unexpected email error:", err);
+    throw new Error("Email delivery failed. Please try again later.");
+  }
 }
+

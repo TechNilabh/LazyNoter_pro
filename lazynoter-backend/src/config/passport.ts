@@ -84,18 +84,19 @@ const BACKEND_URL = process.env.BACKEND_URL?.trim() || "http://localhost:8080";
 
 // ---------------------------------------------------------------------------
 // Google OAuth 2.0 Strategy
-// Hard-coded callback URLs must match exactly what is registered in the
-// provider's OAuth app settings — any mismatch causes redirect_uri_mismatch.
+// Hard-coded callback URLs are replaced by dynamic env callback URLs to prevent redirect_uri_mismatch.
 // ---------------------------------------------------------------------------
 passport.use(
   new GoogleStrategy(
     {
       clientID: process.env.GOOGLE_CLIENT_ID?.trim() ?? "",
       clientSecret: process.env.GOOGLE_CLIENT_SECRET?.trim() ?? "",
-      callbackURL: `${BACKEND_URL}/api/v1/auth/google/callback`,
+      callbackURL: process.env.GOOGLE_CALLBACK_URL?.trim() || `${BACKEND_URL}/api/v1/auth/google/callback`,
       scope: ["profile", "email"],
+      passReqToCallback: true,
     },
     async (
+      _req: any,
       _accessToken: string,
       _refreshToken: string,
       profile: any,
@@ -117,10 +118,12 @@ passport.use(
     {
       clientID: process.env.GITHUB_CLIENT_ID?.trim() ?? "",
       clientSecret: process.env.GITHUB_CLIENT_SECRET?.trim() ?? "",
-      callbackURL: `${BACKEND_URL}/api/v1/auth/github/callback`,
+      callbackURL: process.env.GITHUB_CALLBACK_URL?.trim() || `${BACKEND_URL}/api/v1/auth/github/callback`,
       scope: ["user:email"],
+      passReqToCallback: true,
     },
     async (
+      _req: any,
       _accessToken: string,
       _refreshToken: string,
       profile: any,
@@ -142,11 +145,13 @@ passport.use(
     {
       clientID: process.env.FACEBOOK_CLIENT_ID?.trim() ?? "",
       clientSecret: process.env.FACEBOOK_CLIENT_SECRET?.trim() ?? "",
-      callbackURL: `${BACKEND_URL}/api/v1/auth/facebook/callback`,
+      callbackURL: process.env.FACEBOOK_CALLBACK_URL?.trim() || `${BACKEND_URL}/api/v1/auth/facebook/callback`,
       profileFields: ["id", "emails", "displayName", "photos"],
       scope: ["email"],
+      passReqToCallback: true,
     },
     async (
+      _req: any,
       _accessToken: string,
       _refreshToken: string,
       profile: any,
