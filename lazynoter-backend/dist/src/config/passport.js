@@ -83,10 +83,13 @@ passport_1.default.use(new passport_google_oauth20_1.Strategy({
 // ---------------------------------------------------------------------------
 // GitHub OAuth 2.0 Strategy
 // ---------------------------------------------------------------------------
+const targetCallback = process.env.NODE_ENV === 'production'
+    ? 'https://lazynoter-pro.onrender.com/api/v1/auth/github/callback'
+    : 'http://localhost:8080/api/v1/auth/github/callback';
 passport_1.default.use(new passport_github2_1.Strategy({
     clientID: process.env.GITHUB_CLIENT_ID?.trim() ?? "",
     clientSecret: process.env.GITHUB_CLIENT_SECRET?.trim() ?? "",
-    callbackURL: process.env.GITHUB_CALLBACK_URL?.trim() || `${BACKEND_URL}/api/v1/auth/github/callback`,
+    callbackURL: process.env.GITHUB_CALLBACK_URL?.trim() || targetCallback,
     scope: ["user:email"],
     passReqToCallback: true,
 }, async (_req, _accessToken, _refreshToken, profile, done) => {
