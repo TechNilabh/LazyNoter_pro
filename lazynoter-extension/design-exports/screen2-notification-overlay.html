@@ -1,0 +1,232 @@
+<!DOCTYPE html><html class="nappy" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>LazyNoter Widget</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,700;0,800;1,800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary": "var(--primary-color)",
+                        "accent": "var(--accent-color)",
+                        "surface-tint": "#7947a5",
+                        "on-secondary": "#ffffff",
+                        "background": "transparent",
+                        "on-surface-variant": "#4c4451",
+                        "surface-variant": "#d9e3f7",
+                        "muted-ink": "#4c4451",
+                        "error-red": "#ba1a1a",
+                        "ink-dark": "#121c2a",
+                        "on-surface": "#121c2a",
+                        "surface": "#f8f9ff",
+                        "surface-container-low": "#eff3ff",
+                        "paper-bg": "#fffbeb", /* butter-theme */
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "xl": "64px",
+                        "lg": "40px",
+                        "md": "24px",
+                        "sm": "12px",
+                        "xs": "4px",
+                        "base": "8px",
+                    },
+                    "fontFamily": {
+                        "display-lg-mobile": ["Plus Jakarta Sans"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "body-md": ["Plus Jakarta Sans"],
+                        "label-sm": ["Plus Jakarta Sans"]
+                    },
+                    "fontSize": {
+                        "display-lg-mobile": ["28px", {"lineHeight": "32px", "fontWeight": "800"}],
+                        "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "700"}],
+                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.05em", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        :root {
+            --primary-color: #3e0069;
+            --accent-color: #7947a5;
+        }
+        .nappy { --primary-color: #3e0069; --accent-color: #c791f5; }
+        .wakey { --primary-color: #273140; --accent-color: #fd9e70; }
+        .drooly { --primary-color: #002a42; --accent-color: #a9cae9; }
+
+        .hand-drawn-border {
+            border: 3px solid #121c2a;
+            border-radius: 255px 15px 225px 15px/15px 225px 15px 255px;
+        }
+        .hand-drawn-border-sm {
+            border: 2px solid #121c2a;
+            border-radius: 12px 4px 14px 5px/5px 14px 4px 12px;
+        }
+        .hand-drawn-input {
+            border: 2px solid #121c2a;
+            border-radius: 4px 12px 6px 14px/12px 4px 14px 6px;
+        }
+        .blob-shadow {
+            box-shadow: 8px 8px 0px 0px rgba(18, 28, 42, 0.2);
+        }
+        .sketch-paper {
+            background-color: #fffbeb;
+            background-image: 
+                linear-gradient(90deg, transparent 79px, #abced4 79px, #abced4 81px, transparent 81px),
+                linear-gradient(#eee .1em, transparent .1em);
+            background-size: 100% 1.2em;
+        }
+        .wobble-hover:hover {
+            animation: wobble 0.3s ease-in-out infinite alternate;
+        }
+        @keyframes wobble {
+            from { transform: rotate(-0.5deg); }
+            to { transform: rotate(0.5deg); }
+        }
+        @keyframes slide-down {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .widget-animate {
+            animation: slide-down 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+    </style>
+</head>
+<body class="bg-transparent text-on-background font-body-md min-h-screen overflow-hidden flex justify-center items-start pt-0">
+<div class="widget-animate max-w-[380px] w-full mx-auto relative z-50">
+<!-- Centered Floating Card -->
+<main class="sketch-paper hand-drawn-border p-md pt-lg space-y-sm blob-shadow relative overflow-hidden">
+<!-- Paperclip Decor -->
+<div class="absolute top-2 right-6 opacity-40 rotate-12">
+<span class="material-symbols-outlined text-[32px] text-ink-dark">attach_file</span>
+</div>
+<!-- Header -->
+<div class="text-center space-y-xs pb-sm">
+<h1 class="font-display-lg-mobile text-display-lg-mobile text-primary italic">LazyNoter</h1>
+<p class="font-label-sm text-muted-ink uppercase tracking-tighter">Hardware &amp; Sync Check</p>
+</div>
+<!-- Verification Cluster -->
+<div class="grid grid-cols-2 gap-sm">
+<!-- Mic (Ready) -->
+<div class="hand-drawn-border-sm bg-white/80 p-sm flex flex-col items-center gap-xs hover:rotate-1 transition-transform cursor-default">
+<div class="w-10 h-10 rounded-full border-2 border-ink-dark flex items-center justify-center bg-success-green/10">
+<span class="material-symbols-outlined text-success-green text-[20px]" style="font-variation-settings: 'FILL' 1;">mic</span>
+</div>
+<span class="font-label-sm text-ink-dark">MIC</span>
+<span class="font-label-sm text-success-green font-bold">READY</span>
+</div>
+<!-- Camera (Missing) -->
+<div class="hand-drawn-border-sm bg-white/80 p-sm flex flex-col items-center gap-xs hover:-rotate-1 transition-transform cursor-default">
+<div class="w-10 h-10 rounded-full border-2 border-ink-dark flex items-center justify-center bg-error-red/10">
+<span class="material-symbols-outlined text-error-red text-[20px]">videocam</span>
+</div>
+<span class="font-label-sm text-ink-dark">CAM</span>
+<span class="font-label-sm text-error-red font-bold underline decoration-wavy">MISSING</span>
+</div>
+</div>
+<!-- Interactive Sync Matrix -->
+<div class="space-y-sm py-xs">
+<!-- Google Meet Sync -->
+<div class="space-y-xs">
+<label class="font-label-sm text-ink-dark flex items-center gap-xs">
+<span class="material-symbols-outlined text-[16px]">video_chat</span>
+                    GOOGLE MEET SYNC
+                </label>
+<div class="relative group">
+<input class="w-full bg-white/50 hand-drawn-input px-sm py-2 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-primary border-ink-dark placeholder:text-muted-ink/40" placeholder="Paste Google Meet Link / URL Here..." type="text">
+</div>
+</div>
+<!-- Notion Sync Chip -->
+<div class="hand-drawn-border-sm bg-white/60 p-sm flex items-center justify-between">
+<div class="flex items-center gap-xs">
+<span class="material-symbols-outlined text-[18px]">description</span>
+<span class="font-body-md text-xs">Notion Status: <span class="font-bold">Connected</span></span>
+</div>
+<div class="w-5 h-5 border-2 border-ink-dark flex items-center justify-center bg-accent">
+<span class="material-symbols-outlined text-white text-[16px] font-bold">check</span>
+</div>
+</div>
+</div>
+<!-- Warning Area -->
+<div class="bg-white/40 border-2 border-dashed border-ink-dark p-sm rounded-lg flex items-start gap-xs">
+<span class="material-symbols-outlined text-primary shrink-0 text-[18px]">info</span>
+<p class="font-label-sm text-muted-ink leading-tight">Camera access required. Please enable it in your browser bar above.</p>
+</div>
+<!-- Primary Action -->
+<div class="pt-sm">
+<!-- Locked State: bg-ink-dark/10, text-muted-ink, grayscale -->
+<button class="w-full py-3 hand-drawn-border bg-ink-dark/10 text-muted-ink font-headline-md opacity-60 cursor-not-allowed flex items-center justify-center gap-sm transition-all grayscale" disabled="" id="start-btn">
+                [ START SESSION ]
+                <span class="material-symbols-outlined text-[20px]" id="lock-icon">lock</span>
+</button>
+<p class="text-center font-label-sm text-muted-ink/60 italic mt-xs" id="wait-msg">Waiting for hardware unlock...</p>
+</div>
+<!-- Bottom Notch (Pull Handle) -->
+<div class="flex justify-center -mb-2 mt-4">
+<div class="w-12 h-1.5 bg-ink-dark/20 rounded-full"></div>
+</div>
+</main>
+</div>
+<script>
+    // Theme toggle demonstration (for internal logic)
+    const themes = ['nappy', 'wakey', 'drooly'];
+    let currentTheme = 0;
+    
+    // Simulate Input Handling
+    const input = document.querySelector('input');
+    const startBtn = document.getElementById('start-btn');
+    const lockIcon = document.getElementById('lock-icon');
+    const waitMsg = document.getElementById('wait-msg');
+
+    input.addEventListener('input', (e) => {
+        if (e.target.value.includes('meet.google.com')) {
+            // Simulate Camera being "fixed" for demo purposes when URL is correct
+            // In a real app, this would be reactive to hardware events
+            unlockUI();
+        } else {
+            lockUI();
+        }
+    });
+
+    function unlockUI() {
+        startBtn.disabled = false;
+        startBtn.classList.remove('bg-ink-dark/10', 'text-muted-ink', 'opacity-60', 'cursor-not-allowed', 'grayscale');
+        startBtn.classList.add('bg-primary', 'text-white', 'hover:scale-[1.02]', 'active:scale-95');
+        lockIcon.style.display = 'none';
+        waitMsg.textContent = "All systems go! ✨";
+        waitMsg.classList.remove('text-muted-ink/60');
+        waitMsg.classList.add('text-primary', 'font-bold');
+    }
+
+    function lockUI() {
+        startBtn.disabled = true;
+        startBtn.classList.add('bg-ink-dark/10', 'text-muted-ink', 'opacity-60', 'cursor-not-allowed', 'grayscale');
+        startBtn.classList.remove('bg-primary', 'text-white', 'hover:scale-[1.02]', 'active:scale-95');
+        lockIcon.style.display = 'inline-block';
+        waitMsg.textContent = "Waiting for hardware unlock...";
+        waitMsg.classList.add('text-muted-ink/60');
+        waitMsg.classList.remove('text-primary', 'font-bold');
+    }
+
+    // Organic hover effect
+    document.querySelectorAll('.hand-drawn-border-sm, .hand-drawn-border').forEach(el => {
+        el.addEventListener('mouseenter', () => {
+            el.style.transform = `rotate(${Math.random() * 2 - 1}deg) translateY(-2px)`;
+        });
+        el.addEventListener('mouseleave', () => {
+            el.style.transform = `rotate(0deg) translateY(0px)`;
+        });
+    });
+</script>
+</body></html>

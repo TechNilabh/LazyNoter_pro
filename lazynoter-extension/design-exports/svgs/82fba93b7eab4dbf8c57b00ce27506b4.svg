@@ -1,0 +1,23 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<g id="wakey-active">
+<!-- Body (Yellow) -->
+<rect fill="#facc15" height="60" rx="8" stroke="#111111" stroke-width="3" width="70" x="15" y="25"></rect>
+<!-- Ears -->
+<rect fill="#facc15" height="20" rx="4" stroke="#111111" stroke-width="3" width="20" x="20" y="10"></rect>
+<rect fill="#facc15" height="20" rx="4" stroke="#111111" stroke-width="3" width="20" x="60" y="10"></rect>
+<!-- Face Plate -->
+<rect fill="#111111" height="25" rx="4" width="50" x="25" y="45"></rect>
+<!-- Awake Eyes with Alert Animation -->
+<circle cx="38" cy="58" fill="white" r="4">
+<animate attributeName="r" dur="0.8s" repeatCount="indefinite" values="4;5;4"></animate>
+</circle>
+<circle cx="62" cy="58" fill="white" r="4">
+<animate attributeName="r" dur="0.8s" repeatCount="indefinite" values="4;5;4"></animate>
+</circle>
+<!-- Sparkles -->
+<path d="M10 10L12 15L17 17L12 19L10 24L8 19L3 17L8 15Z" fill="#facc15" stroke="#111111" stroke-width="1">
+<animate attributeName="opacity" dur="2s" repeatCount="indefinite" values="0;1;0"></animate>
+<animateTransform attributeName="transform" dur="2s" repeatCount="indefinite" type="scale" values="0.8;1.2;0.8"></animateTransform>
+</path>
+</g>
+</svg>

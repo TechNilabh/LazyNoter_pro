@@ -1,0 +1,30 @@
+<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient cx="50%" cy="50%" id="nappyGlow" r="50%">
+<stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.3"></stop>
+<stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"></stop>
+</radialGradient>
+</defs>
+<circle cx="200" cy="200" fill="url(#nappyGlow)" r="180">
+<animate attributeName="r" dur="4s" repeatCount="indefinite" values="170;190;170"></animate>
+</circle>
+<g id="nappy-sleeping">
+<animateTransform attributeName="transform" dur="3s" repeatCount="indefinite" type="translate" values="0 0; 0 -3; 0 0"></animateTransform>
+<!-- Body -->
+<rect fill="#8b5cf6" height="180" rx="20" stroke="#111111" stroke-width="8" width="200" x="100" y="120"></rect>
+<!-- Ears -->
+<rect fill="#8b5cf6" height="60" rx="10" stroke="#111111" stroke-width="8" width="50" x="110" y="80"></rect>
+<rect fill="#8b5cf6" height="60" rx="10" stroke="#111111" stroke-width="8" width="50" x="240" y="80"></rect>
+<!-- Face Plate -->
+<rect fill="#111111" height="70" rx="10" width="160" x="120" y="170"></rect>
+<!-- Zzz Eyes -->
+<line stroke="white" stroke-linecap="round" stroke-width="8" x1="145" x2="185" y1="205" y2="205"></line>
+<line stroke="white" stroke-linecap="round" stroke-width="8" x1="215" x2="255" y1="205" y2="205"></line>
+<!-- Floating Zzz -->
+<text fill="#8b5cf6" font-family="sans-serif" font-size="40" font-weight="bold" opacity="0" x="310" y="100">
+      Z
+      <animate attributeName="opacity" dur="3s" repeatCount="indefinite" values="0;1;0"></animate>
+<animate attributeName="y" dur="3s" repeatCount="indefinite" values="100;50"></animate>
+</text>
+</g>
+</svg>

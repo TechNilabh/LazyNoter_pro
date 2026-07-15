@@ -1,0 +1,472 @@
+<!DOCTYPE html><html class="light" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>LazyNoter Mascot HUD</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&amp;family=JetBrains+Mono:wght@700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "secondary-fixed": "#ffdbcc",
+                    "on-primary-fixed": "#23005c",
+                    "on-tertiary-container": "#fffbff",
+                    "cream-canvas": "#FAF9F6",
+                    "tertiary-fixed": "#ffdcbb",
+                    "on-surface": "#131b2e",
+                    "on-secondary-fixed-variant": "#7a3000",
+                    "error": "#ba1a1a",
+                    "on-tertiary": "#ffffff",
+                    "surface-container": "#eaedff",
+                    "on-secondary-container": "#572000",
+                    "surface-browser": "#FFFFFF",
+                    "primary-fixed": "#e9ddff",
+                    "soft-electric-violet": "#8B5CF6",
+                    "on-primary-fixed-variant": "#5516be",
+                    "inverse-on-surface": "#eef0ff",
+                    "on-primary-container": "#fffbff",
+                    "on-background": "#131b2e",
+                    "surface-bright": "#faf8ff",
+                    "tertiary-container": "#a76500",
+                    "on-tertiary-fixed": "#2c1700",
+                    "outline-variant": "#cbc3d7",
+                    "secondary-fixed-dim": "#ffb693",
+                    "cyber-coral-orange": "#FF6B00",
+                    "on-secondary": "#ffffff",
+                    "outline": "#7b7486",
+                    "tertiary-fixed-dim": "#ffb869",
+                    "surface-variant": "#dae2fd",
+                    "surface-container-low": "#f2f3ff",
+                    "on-error": "#ffffff",
+                    "surface-dim": "#d2d9f4",
+                    "on-secondary-fixed": "#351000",
+                    "obsidian-slate": "#0F172A",
+                    "browser-chrome": "#E2E8F0",
+                    "background": "#faf8ff",
+                    "on-tertiary-fixed-variant": "#673d00",
+                    "primary-container": "#8455ef",
+                    "primary-fixed-dim": "#d0bcff",
+                    "primary": "#6b38d4",
+                    "surface-container-highest": "#dae2fd",
+                    "on-error-container": "#93000a",
+                    "surface": "#faf8ff",
+                    "surface-container-lowest": "#ffffff",
+                    "error-container": "#ffdad6",
+                    "surface-tint": "#6d3bd7",
+                    "on-primary": "#ffffff",
+                    "inverse-primary": "#d0bcff",
+                    "surface-container-high": "#e2e7ff",
+                    "secondary-container": "#fe6b00",
+                    "tertiary": "#855000",
+                    "on-surface-variant": "#494454",
+                    "secondary": "#a04100",
+                    "inverse-surface": "#283044"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "xs": "8px",
+                    "sm": "16px",
+                    "container-max": "1280px",
+                    "xl": "64px",
+                    "base": "4px",
+                    "lg": "40px",
+                    "md": "24px"
+            },
+            "fontFamily": {
+                    "display": ["Plus Jakarta Sans"],
+                    "headline-md": ["Plus Jakarta Sans"],
+                    "body-lg": ["Plus Jakarta Sans"],
+                    "display-mobile": ["Plus Jakarta Sans"],
+                    "label-caps": ["JetBrains Mono"],
+                    "body-md": ["Plus Jakarta Sans"],
+                    "headline-lg": ["Plus Jakarta Sans"]
+            },
+            "fontSize": {
+                    "display": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "display-mobile": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                    "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                    "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "headline-lg": ["30px", {"lineHeight": "1.3", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: transparent;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .hud-anchor {
+            position: fixed;
+            right: 40px;
+            bottom: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .radial-ring {
+            position: absolute;
+            border: 2px solid rgba(15, 23, 42, 0.1);
+            border-radius: 9999px;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            opacity: 0;
+            transform: scale(0.5) rotate(-45deg);
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .radial-ring.active {
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
+            pointer-events: auto;
+        }
+
+        .primary-ring {
+            width: 220px;
+            height: 220px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(12px);
+            z-index: 10;
+        }
+
+        .secondary-ring {
+            width: 380px;
+            height: 380px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(4px);
+            z-index: 5;
+        }
+
+        .radial-item {
+            position: absolute;
+            width: 48px;
+            height: 48px;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 2px solid #0F172A;
+            box-shadow: 4px 4px 0px 0px rgba(0,0,0,1);
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .radial-item:hover {
+            transform: scale(1.1) translate(-2px, -2px);
+            box-shadow: 6px 6px 0px 0px rgba(0,0,0,1);
+        }
+
+        .radial-item:active {
+            transform: scale(0.95) translate(0, 0);
+            box-shadow: 2px 2px 0px 0px rgba(0,0,0,1);
+        }
+
+        .mascot-center {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border-radius: 9999px;
+            border: 3px solid #0F172A;
+            background: white;
+            cursor: pointer;
+            z-index: 20;
+            overflow: hidden;
+            box-shadow: 4px 4px 0px 0px rgba(0,0,0,1);
+            transition: all 0.3s ease;
+        }
+
+        .mascot-center:hover {
+            transform: scale(1.05);
+        }
+
+        .status-dot {
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            width: 16px;
+            height: 16px;
+            background-color: #10B981;
+            border: 2px solid #0F172A;
+            border-radius: 9999px;
+            z-index: 25;
+            animation: pulse-green 2s infinite;
+        }
+
+        @keyframes pulse-green {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(0.9); }
+        }
+
+        .sketch-border {
+            mask-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 0 C70 5 95 30 100 50 C95 70 70 95 50 100 C30 95 5 70 0 50 C5 30 30 5 50 0" fill="black"/></svg>');
+            mask-repeat: no-repeat;
+            mask-size: contain;
+        }
+
+        /* Positions for 3 items in primary ring */
+        .pos-1 { top: 15%; left: 50%; transform: translateX(-50%); }
+        .pos-2 { bottom: 25%; left: 15%; }
+        .pos-3 { bottom: 25%; right: 15%; }
+
+        /* Positions for secondary ring */
+        .pos-s1 { top: 5%; left: 50%; transform: translateX(-50%); }
+        .pos-s2 { top: 30%; right: 5%; }
+        .pos-s3 { top: 30%; left: 5%; }
+
+        .nappy-theme { background-color: #E9D5FF; }
+        .wakey-theme { background-color: #FEF08A; }
+        .drowsy-theme { background-color: #BFDBFE; }
+
+        .awakened-snap {
+            animation: snap-open 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes snap-open {
+            0% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.2); filter: brightness(1.5); }
+            100% { transform: scale(1); filter: brightness(1); }
+        }
+
+        .glow-active {
+            box-shadow: 0 0 20px 5px rgba(132, 85, 239, 0.5);
+        }
+
+        .ink-texture {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.05;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="bg-transparent">
+<!-- State Switcher (Hidden in HUD, used for demo logic) -->
+<div class="fixed top-8 right-8 flex gap-4 z-50">
+<button class="px-4 py-2 bg-on-background text-surface border-2 border-primary rounded-xl font-label-caps text-label-caps hover:bg-primary transition-colors" onclick="setState('nappy')">SLEEP</button>
+<button class="px-4 py-2 bg-on-background text-surface border-2 border-primary rounded-xl font-label-caps text-label-caps hover:bg-primary transition-colors" onclick="setState('wakey')">ACTIVE</button>
+<button class="px-4 py-2 bg-on-background text-surface border-2 border-primary rounded-xl font-label-caps text-label-caps hover:bg-primary transition-colors" onclick="setState('drowsy')">TIRED</button>
+</div>
+<div class="hud-anchor" id="hud-container">
+<!-- Secondary Ring -->
+<div class="radial-ring secondary-ring" id="secondary-ring">
+<div class="radial-item pos-s1 bg-surface-container-lowest text-on-background" title="System Sync">
+<span class="material-symbols-outlined" data-icon="sync">sync</span>
+</div>
+<div class="radial-item pos-s2 bg-surface-container-lowest text-on-background" title="Volume">
+<span class="material-symbols-outlined" data-icon="volume_up">volume_up</span>
+</div>
+<div class="radial-item pos-s3 bg-surface-container-lowest text-on-background" title="Display">
+<span class="material-symbols-outlined" data-icon="monitor">monitor</span>
+</div>
+</div>
+<!-- Primary Ring -->
+<div class="radial-ring primary-ring" id="primary-ring">
+<div class="radial-item pos-1 bg-cyber-coral-orange text-white" onclick="togglePlayback(this)" title="Stop">
+<span class="material-symbols-outlined" data-icon="stop">stop</span>
+</div>
+<div class="radial-item pos-2 bg-soft-electric-violet text-white" onclick="togglePlayback(this)" title="Pause">
+<span class="material-symbols-outlined" data-icon="pause">pause</span>
+</div>
+<div class="radial-item pos-3 bg-tertiary-container text-white" id="settings-trigger" onclick="toggleSecondary()" title="Settings">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</div>
+</div>
+<!-- Center Mascot -->
+<div class="mascot-center nappy-theme" id="mascot-node" onclick="togglePrimary()">
+<div class="ink-texture absolute inset-0"></div>
+<!-- Mascot Animations Container -->
+<div class="w-full h-full flex items-center justify-center p-2" id="mascot-sprite-container">
+<!-- STITCH_SVG_START:ANIMATION_155 class="w-full h-full block" --><div class="w-full h-full block" id="sprite-nappy" style="display:block;"><svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<!-- Dynamic Background Glow -->
+<defs>
+<radialGradient cx="50%" cy="50%" id="nappyGlow" r="50%">
+<stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.3"></stop>
+<stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"></stop>
+</radialGradient>
+</defs>
+<!-- Nappy (Sleeping State) -->
+<g id="nappy-sleeping">
+<circle cx="200" cy="200" fill="url(#nappyGlow)" r="120">
+<animate attributeName="r" dur="4s" repeatCount="indefinite" values="110;130;110"></animate>
+</circle>
+<!-- Mascot Body -->
+<rect fill="#8b5cf6" height="100" rx="12" stroke="#111111" stroke-width="4" width="120" x="140" y="150"></rect>
+<!-- Ears -->
+<rect fill="#8b5cf6" height="30" rx="6" stroke="#111111" stroke-width="4" width="30" x="145" y="130"></rect>
+<rect fill="#8b5cf6" height="30" rx="6" stroke="#111111" stroke-width="4" width="30" x="225" y="130"></rect>
+<!-- Face Plate -->
+<rect fill="#111111" height="40" rx="4" width="90" x="155" y="180"></rect>
+<!-- Sleeping Eyes -->
+<line stroke="white" stroke-linecap="round" stroke-width="4" x1="170" x2="190" y1="200" y2="200">
+<animate attributeName="y1" dur="3s" repeatCount="indefinite" values="200;198;200"></animate>
+<animate attributeName="y2" dur="3s" repeatCount="indefinite" values="200;198;200"></animate>
+</line>
+<line stroke="white" stroke-linecap="round" stroke-width="4" x1="210" x2="230" y1="200" y2="200">
+<animate attributeName="y1" dur="3s" repeatCount="indefinite" values="200;198;200"></animate>
+<animate attributeName="y2" dur="3s" repeatCount="indefinite" values="200;198;200"></animate>
+</line>
+<!-- Floating Zzz -->
+<text fill="#8b5cf6" font-family="sans-serif" font-size="24" font-weight="bold" opacity="0" x="260" y="140">
+      Z
+      <animate attributeName="opacity" dur="3s" repeatCount="indefinite" values="0;1;0"></animate>
+<animate attributeName="y" dur="3s" repeatCount="indefinite" values="140;100"></animate>
+</text>
+</g>
+</svg></div><!-- STITCH_SVG_END:ANIMATION_155 -->
+<!-- STITCH_SVG_START:ANIMATION_156 class="w-full h-full hidden" --><div class="w-full h-full hidden" id="sprite-wakey" style="display:block;"><svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient cx="50%" cy="50%" id="wakeyGlow" r="50%">
+<stop offset="0%" stop-color="#facc15" stop-opacity="0.3"></stop>
+<stop offset="100%" stop-color="#facc15" stop-opacity="0"></stop>
+</radialGradient>
+</defs>
+<!-- Wakey (Active State) -->
+<g id="wakey-active">
+<circle cx="200" cy="200" fill="url(#wakeyGlow)" r="120"></circle>
+<!-- Mascot Body -->
+<rect fill="#facc15" height="100" rx="12" stroke="#111111" stroke-width="4" width="120" x="140" y="150"></rect>
+<!-- Ears -->
+<rect fill="#facc15" height="30" rx="6" stroke="#111111" stroke-width="4" width="30" x="145" y="130"></rect>
+<rect fill="#facc15" height="30" rx="6" stroke="#111111" stroke-width="4" width="30" x="225" y="130"></rect>
+<!-- Face Plate -->
+<rect fill="#111111" height="40" rx="4" width="90" x="155" y="180"></rect>
+<!-- Wide Eyes -->
+<circle cx="180" cy="200" fill="white" r="8"></circle>
+<circle cx="220" cy="200" fill="white" r="8"></circle>
+<!-- Pupils Tracking (Simulated center) -->
+<circle cx="180" cy="200" fill="#111111" r="3"></circle>
+<circle cx="220" cy="200" fill="#111111" r="3"></circle>
+</g>
+</svg></div><!-- STITCH_SVG_END:ANIMATION_156 -->
+<!-- STITCH_SVG_START:ANIMATION_157 class="w-full h-full hidden" --><div class="w-full h-full hidden" id="sprite-drowsy" style="display:block;"><svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient cx="50%" cy="50%" id="drowsyGlow" r="50%">
+<stop offset="0%" stop-color="#60a5fa" stop-opacity="0.3"></stop>
+<stop offset="100%" stop-color="#60a5fa" stop-opacity="0"></stop>
+</radialGradient>
+</defs>
+<!-- Drowsy (Heavy-Lidded State) -->
+<g id="drowsy-default">
+<circle cx="200" cy="200" fill="url(#drowsyGlow)" r="120"></circle>
+<!-- Mascot Body -->
+<rect fill="#60a5fa" height="100" rx="12" stroke="#111111" stroke-width="4" width="120" x="140" y="150"></rect>
+<!-- Ears -->
+<rect fill="#60a5fa" height="30" rx="6" stroke="#111111" stroke-width="4" width="30" x="145" y="130"></rect>
+<rect fill="#60a5fa" height="30" rx="6" stroke="#111111" stroke-width="4" width="30" x="225" y="130"></rect>
+<!-- Face Plate -->
+<rect fill="#111111" height="40" rx="4" width="90" x="155" y="180"></rect>
+<!-- Heavy Lidded Eyes -->
+<path d="M165 205 Q180 195 195 205" fill="none" stroke="white" stroke-linecap="round" stroke-width="4"></path>
+<path d="M205 205 Q220 195 235 205" fill="none" stroke="white" stroke-linecap="round" stroke-width="4"></path>
+</g>
+</svg></div><!-- STITCH_SVG_END:ANIMATION_157 -->
+</div>
+<!-- Status Dot -->
+<div class="status-dot"></div>
+</div>
+</div>
+<script>
+        const mascotNode = document.getElementById('mascot-node');
+        const primaryRing = document.getElementById('primary-ring');
+        const secondaryRing = document.getElementById('secondary-ring');
+        
+        let currentState = 'nappy';
+        let primaryOpen = false;
+        let secondaryOpen = false;
+
+        function setState(state) {
+            currentState = state;
+            const container = document.getElementById('mascot-sprite-container');
+            const node = document.getElementById('mascot-node');
+            
+            // Handle Classes
+            node.className = `mascot-center ${state}-theme`;
+            
+            // Handle Sprites
+            const sprites = container.querySelectorAll('animated-svg');
+            sprites.forEach(s => s.classList.add('hidden'));
+            
+            const targetSprite = document.getElementById(`sprite-${state}`);
+            if (targetSprite) targetSprite.classList.remove('hidden');
+
+            // Trigger Animation Snap
+            node.classList.remove('awakened-snap');
+            void node.offsetWidth; // Force reflow
+            node.classList.add('awakened-snap');
+
+            // Visual feedback
+            const colorMap = {
+                'wakey': '#FEF08A',
+                'nappy': '#E9D5FF',
+                'drowsy': '#BFDBFE'
+            };
+            node.style.boxShadow = `0 0 30px ${colorMap[state]}, 4px 4px 0px 0px rgba(0,0,0,1)`;
+        }
+
+        function togglePrimary() {
+            primaryOpen = !primaryOpen;
+            
+            if (primaryOpen) {
+                primaryRing.classList.add('active');
+                mascotNode.classList.add('glow-active');
+                // Auto wake if nappy
+                if (currentState === 'nappy') setState('wakey');
+            } else {
+                primaryRing.classList.remove('active');
+                secondaryRing.classList.remove('active');
+                mascotNode.classList.remove('glow-active');
+                secondaryOpen = false;
+            }
+        }
+
+        function toggleSecondary() {
+            secondaryOpen = !secondaryOpen;
+            if (secondaryOpen) {
+                secondaryRing.classList.add('active');
+            } else {
+                secondaryRing.classList.remove('active');
+            }
+        }
+
+        function togglePlayback(btn) {
+            // Micro-interaction highlight
+            const originalColor = btn.style.backgroundColor;
+            btn.style.filter = 'brightness(1.5)';
+            setTimeout(() => {
+                btn.style.filter = 'brightness(1)';
+            }, 150);
+        }
+
+        // Initialize snap sound or feedback here if needed
+        document.addEventListener('DOMContentLoaded', () => {
+            setState('nappy');
+        });
+
+        // Close on clicking outside the HUD area
+        document.addEventListener('click', (e) => {
+            const hud = document.getElementById('hud-container');
+            if (!hud.contains(e.target) && primaryOpen) {
+                togglePrimary();
+            }
+        });
+    </script>
+</body></html>

@@ -1,0 +1,26 @@
+<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient cx="50%" cy="50%" id="drowsyGlow" r="50%">
+<stop offset="0%" stop-color="#60a5fa" stop-opacity="0.3"></stop>
+<stop offset="100%" stop-color="#60a5fa" stop-opacity="0"></stop>
+</radialGradient>
+</defs>
+<circle cx="200" cy="200" fill="url(#drowsyGlow)" r="180"></circle>
+<g id="drowsy-lidded">
+<animateTransform attributeName="transform" dur="5s" repeatCount="indefinite" type="translate" values="0 0; 2 0; 0 0"></animateTransform>
+<!-- Body -->
+<rect fill="#60a5fa" height="180" rx="20" stroke="#111111" stroke-width="8" width="200" x="100" y="120"></rect>
+<!-- Ears -->
+<rect fill="#60a5fa" height="60" rx="10" stroke="#111111" stroke-width="8" width="50" x="110" y="80"></rect>
+<rect fill="#60a5fa" height="60" rx="10" stroke="#111111" stroke-width="8" width="50" x="240" y="80"></rect>
+<!-- Face Plate -->
+<rect fill="#111111" height="70" rx="10" width="160" x="120" y="170"></rect>
+<!-- Heavy Lidded Eyes -->
+<path d="M140 210 Q165 190 190 210" fill="none" stroke="white" stroke-linecap="round" stroke-width="10"></path>
+<path d="M210 210 Q235 190 260 210" fill="none" stroke="white" stroke-linecap="round" stroke-width="10"></path>
+<!-- Slow Blinking logic -->
+<rect fill="#111111" height="30" width="120" x="140" y="190">
+<animate attributeName="height" dur="4s" repeatCount="indefinite" values="0;30;0"></animate>
+</rect>
+</g>
+</svg>

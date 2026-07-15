@@ -1,0 +1,31 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+<g id="nappy-napping">
+<!-- Breathing Animation -->
+<animateTransform attributeName="transform" dur="3s" repeatCount="indefinite" type="translate" values="0 0; 0 -2; 0 0"></animateTransform>
+<!-- Body (Purple) -->
+<rect fill="#8b5cf6" height="60" rx="8" stroke="#111111" stroke-width="3" width="70" x="15" y="25"></rect>
+<!-- Ears -->
+<rect fill="#8b5cf6" height="20" rx="4" stroke="#111111" stroke-width="3" width="20" x="20" y="10"></rect>
+<rect fill="#8b5cf6" height="20" rx="4" stroke="#111111" stroke-width="3" width="20" x="60" y="10"></rect>
+<!-- Face Plate -->
+<rect fill="#111111" height="25" rx="4" width="50" x="25" y="45"></rect>
+<!-- Sleeping Eyes -->
+<g stroke="white" stroke-linecap="round" stroke-width="3">
+<line x1="35" x2="45" y1="58" y2="58"></line>
+<line x1="55" x2="65" y1="58" y2="58"></line>
+</g>
+<!-- Floating Zzz -->
+<g fill="#8b5cf6" font-family="sans-serif" font-weight="bold">
+<text font-size="12" opacity="0" x="75" y="25">
+        Z
+        <animate attributeName="opacity" begin="0s" dur="4s" repeatCount="indefinite" values="0;1;0"></animate>
+<animate attributeName="y" begin="0s" dur="4s" repeatCount="indefinite" values="25;10"></animate>
+</text>
+<text font-size="8" opacity="0" x="85" y="35">
+        z
+        <animate attributeName="opacity" begin="1s" dur="4s" repeatCount="indefinite" values="0;1;0"></animate>
+<animate attributeName="y" begin="1s" dur="4s" repeatCount="indefinite" values="35;20"></animate>
+</text>
+</g>
+</g>
+</svg>

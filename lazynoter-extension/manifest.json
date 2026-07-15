@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "LazyNoter Chrome Extension",
+  "version": "1.0",
+  "description": "Chrome extension design integration for LazyNoter",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ]
+    }
+  ]
+}

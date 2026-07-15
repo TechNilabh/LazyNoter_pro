@@ -1,0 +1,35 @@
+<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient cx="50%" cy="50%" id="wakeyGlow" r="50%">
+<stop offset="0%" stop-color="#facc15" stop-opacity="0.3"></stop>
+<stop offset="100%" stop-color="#facc15" stop-opacity="0"></stop>
+</radialGradient>
+</defs>
+<circle cx="200" cy="200" fill="url(#wakeyGlow)" r="180">
+<animate attributeName="r" dur="3s" repeatCount="indefinite" values="170;190;170"></animate>
+</circle>
+<g id="wakey-active">
+<animateTransform attributeName="transform" dur="2s" repeatCount="indefinite" type="translate" values="0 0; 0 -5; 0 0"></animateTransform>
+<!-- Body -->
+<rect fill="#facc15" height="180" rx="20" stroke="#111111" stroke-width="8" width="200" x="100" y="120"></rect>
+<!-- Ears -->
+<rect fill="#facc15" height="60" rx="10" stroke="#111111" stroke-width="8" width="50" x="110" y="80"></rect>
+<rect fill="#facc15" height="60" rx="10" stroke="#111111" stroke-width="8" width="50" x="240" y="80"></rect>
+<!-- Face Plate -->
+<rect fill="#111111" height="70" rx="10" width="160" x="120" y="170"></rect>
+<!-- Big Wide Eyes -->
+<circle cx="165" cy="205" fill="white" r="22"></circle>
+<circle cx="235" cy="205" fill="white" r="22"></circle>
+<!-- Animated Pupils tracking -->
+<circle cx="165" cy="205" fill="#111111" r="8">
+<animate attributeName="cx" dur="4s" repeatCount="indefinite" values="160;170;160"></animate>
+</circle>
+<circle cx="235" cy="205" fill="#111111" r="8">
+<animate attributeName="cx" dur="4s" repeatCount="indefinite" values="230;240;230"></animate>
+</circle>
+<!-- Sparkles for excitement -->
+<path d="M320 120 L330 140 L350 150 L330 160 L320 180 L310 160 L290 150 L310 140 Z" fill="#facc15" stroke="#111111" stroke-width="2">
+<animate attributeName="opacity" dur="1s" repeatCount="indefinite" values="0;1;0"></animate>
+</path>
+</g>
+</svg>

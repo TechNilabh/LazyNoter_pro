@@ -1,0 +1,473 @@
+<!DOCTYPE html><html class="light" lang="en" style=""><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,700;0,800;1,800&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@700&amp;family=Syne:wght@700;800&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet"><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">try{
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed-variant": "#673d00",
+                        "error": "#ba1a1a",
+                        "soft-electric-violet": "#8B5CF6",
+                        "tertiary-fixed": "#ffdcbb",
+                        "surface-container": "#eaedff",
+                        "on-surface": "#131b2e",
+                        "inverse-surface": "#283044",
+                        "secondary-fixed-dim": "#ffb693",
+                        "obsidian-slate": "#0F172A",
+                        "on-error-container": "#93000a",
+                        "inverse-primary": "#d0bcff",
+                        "browser-chrome": "#E2E8F0",
+                        "on-primary-fixed-variant": "#5516be",
+                        "on-primary-container": "#fffbff",
+                        "surface-variant": "#dae2fd",
+                        "on-error": "#ffffff",
+                        "on-secondary-container": "#572000",
+                        "on-tertiary-fixed": "#2c1700",
+                        "on-background": "#131b2e",
+                        "outline": "#7b7486",
+                        "surface-container-low": "#f2f3ff",
+                        "primary-container": "#8455ef",
+                        "surface-browser": "#FFFFFF",
+                        "primary": "#6b38d4",
+                        "on-surface-variant": "#494454",
+                        "secondary-fixed": "#ffdbcc",
+                        "on-secondary-fixed-variant": "#7a3000",
+                        "surface-container-highest": "#dae2fd",
+                        "cyber-coral-orange": "#FF6B00",
+                        "outline-variant": "#cbc3d7",
+                        "cream-canvas": "#FAF9F6",
+                        "background": "#faf8ff",
+                        "on-secondary-fixed": "#351000",
+                        "surface-bright": "#faf8ff",
+                        "surface-dim": "#d2d9f4",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed": "#23005c",
+                        "on-tertiary-container": "#fffbff",
+                        "on-secondary": "#ffffff",
+                        "tertiary-container": "#a76500",
+                        "surface": "#faf8ff",
+                        "inverse-on-surface": "#eef0ff",
+                        "on-primary": "#ffffff",
+                        "tertiary": "#855000",
+                        "surface-tint": "#6d3bd7",
+                        "error-container": "#ffdad6",
+                        "secondary": "#a04100",
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary-fixed-dim": "#ffb869",
+                        "slate-obsidian": "#0F172A",
+                        "paper-bg": "#FAF9F6",
+                        "ink-dark": "#0F172A",
+                        "muted-ink": "#494454",
+                        "lavender-tint": "#e9ddff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "xl": "64px",
+                        "xs": "8px",
+                        "sm": "16px",
+                        "base": "4px",
+                        "container-max": "1280px",
+                        "md": "24px",
+                        "lg": "40px",
+                        "margin-desktop": "64px",
+                        "margin-mobile": "20px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Syne"],
+                        "body-lg": ["Plus Jakarta Sans"],
+                        "label-caps": ["JetBrains Mono"],
+                        "headline-md": ["Syne"],
+                        "body-md": ["Plus Jakarta Sans"],
+                        "display": ["Plus Jakarta Sans"],
+                        "display-mobile": ["Plus Jakarta Sans"],
+                        "label-bold": ["Plus Jakarta Sans"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.01em", "fontWeight": "800"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.05em", "fontWeight": "700"}],
+                        "headline-md": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "display": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                        "display-mobile": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "800"}],
+                        "label-bold": ["14px", {"lineHeight": "20px", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    }catch(_e){}</script></head><body class="bg-paper-bg text-ink-dark font-body-md selection:bg-lavender-tint min-h-screen flex flex-col pt-20">
+<!-- TopNavBar (Matches SCREEN_11) -->
+<nav class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop py-4 bg-background border-b-2 border-slate-obsidian shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+<div class="flex items-center gap-2">
+<div class="flex items-center justify-center w-10 h-10 bg-primary-container retro-border hard-shadow">
+<span class="material-symbols-outlined text-white" data-original-icon="cloud_queue" style="font-variation-settings: 'FILL' 1;">cloud_queue</span>
+</div>
+<span class="font-headline-md text-headline-md text-primary font-extrabold tracking-tighter">LazyNoter</span>
+</div>
+<div class="hidden md:flex items-center gap-8 font-body-md text-body-md"><a class="text-on-surface-variant hover:text-primary transition-all duration-100" href="#">How-to&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; About&nbsp;&nbsp;</a>
+
+<a class="text-primary font-bold border-b-2 border-primary transition-all duration-100" href="#">Workstation</a></div>
+<div class="flex items-center gap-4">
+<a class="flex items-center justify-center w-10 h-10 retro-border hard-shadow hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transition-all bg-white overflow-hidden shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]" href="#">
+<img alt="User" class="w-full h-full object-cover" src="https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg">
+</a>
+<button class="bg-primary-container text-white px-6 py-2 font-label-bold text-label-bold retro-border hard-shadow hard-shadow-hover transition-all duration-100 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+            Add to Chrome
+        </button>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="flex-grow w-full max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-[30%_50%_20%] gap-0 min-h-[calc(100vh-140px)]">
+<!-- Column 1: Session History -->
+<aside class="border-r-4 border-ink-dark p-md bg-surface-container-low overflow-y-auto max-h-[calc(100vh-140px)]">
+<div class="mb-md flex justify-between items-end">
+<h2 class="font-headline-md text-headline-md italic">Session History</h2>
+<span class="material-symbols-outlined text-primary" data-icon="history">history</span>
+</div>
+<div class="space-y-md">
+<!-- History Entry 1 -->
+<div class="hand-drawn-border bg-white p-sm blob-shadow hover:rotate-1 transition-all cursor-pointer border-primary">
+<div class="flex justify-between items-start mb-xs">
+<div class="w-6 h-6 hand-drawn-border-sm flex items-center justify-center bg-surface-variant">
+<span class="material-symbols-outlined text-[14px]" data-icon="youtube_activity">youtube_activity</span>
+</div>
+<span class="font-label-caps text-[10px] bg-lavender-tint px-xs hand-drawn-border-sm">Physics</span>
+</div>
+<h3 class="font-bold text-ink-dark leading-tight">Mastering The Quantum Realm</h3>
+<p class="text-xs text-muted-ink mt-xs italic">Captured 2 hours ago</p>
+</div>
+<!-- History Entry 2 -->
+<div class="hand-drawn-border bg-white p-sm blob-shadow hover:rotate-1 transition-all cursor-pointer opacity-80 hover:opacity-100">
+<div class="flex justify-between items-start mb-xs">
+<div class="w-6 h-6 hand-drawn-border-sm flex items-center justify-center bg-tertiary-fixed">
+<span class="material-symbols-outlined text-[14px]" data-icon="podcasts">podcasts</span>
+</div>
+<span class="font-label-caps text-[10px] bg-secondary-fixed px-xs hand-drawn-border-sm">Biz</span>
+</div>
+<h3 class="font-bold text-ink-dark leading-tight">SaaS Growth Frameworks</h3>
+<p class="text-xs text-muted-ink mt-xs italic">Yesterday, 4:15 PM</p>
+</div>
+<!-- History Entry 3 -->
+<div class="hand-drawn-border bg-white p-sm blob-shadow hover:rotate-1 transition-all cursor-pointer opacity-80 hover:opacity-100">
+<div class="flex justify-between items-start mb-xs">
+<div class="w-6 h-6 hand-drawn-border-sm flex items-center justify-center bg-green-100">
+<span class="material-symbols-outlined text-[14px]" data-icon="article">article</span>
+</div>
+<span class="font-label-caps text-[10px] bg-tertiary-fixed px-xs hand-drawn-border-sm">Dev</span>
+</div>
+<h3 class="font-bold text-ink-dark leading-tight">Rust Memory Safety Basics</h3>
+<p class="text-xs text-muted-ink mt-xs italic">Oct 24, 2023</p>
+</div>
+</div>
+</aside>
+<!-- Column 2: Master Notes -->
+<section class="p-lg overflow-y-auto max-h-[calc(100vh-140px)] flex flex-col gap-lg bg-paper-bg">
+<div class="hand-drawn-border bg-white p-lg blob-shadow relative overflow-hidden">
+<div class="absolute -top-4 -right-4 w-24 h-24 rotate-12 opacity-10">
+<span class="material-symbols-outlined text-[80px]" data-icon="auto_awesome">auto_awesome</span>
+</div>
+<header class="border-b-2 border-ink-dark border-dashed pb-md mb-md">
+<h1 class="font-headline-lg text-headline-lg text-primary italic">Mastering The Quantum Realm</h1>
+<div class="flex gap-sm mt-sm">
+<span class="flex items-center gap-xs font-label-caps text-[10px] text-muted-ink">
+<span class="material-symbols-outlined text-[16px]" data-icon="schedule">schedule</span> 42 min session
+                    </span>
+<span class="flex items-center gap-xs font-label-caps text-[10px] text-muted-ink">
+<span class="material-symbols-outlined text-[16px]" data-icon="description">description</span> 1.2k words
+                    </span>
+</div>
+</header>
+<article class="prose prose-slate max-w-none text-body-md font-body-md space-y-md">
+<p class="leading-relaxed">Quantum mechanics is a fundamental theory in physics that provides a description of the physical properties of nature at the scale of atoms and subatomic particles.</p>
+<h4 class="font-bold text-headline-md italic mt-md">The Wave-Particle Duality</h4>
+<p class="leading-relaxed">One of the most complex concepts captured in this session was the idea that every particle or quantum entity may be described as either a particle or a wave.</p>
+<ul class="list-disc pl-md space-y-sm">
+<li class=""><strong>Superposition:</strong> A fundamental principle of quantum mechanics.</li>
+<li class=""><strong>Entanglement:</strong> A physical phenomenon where particles share spatial proximity.</li>
+</ul>
+<p class="italic border-l-4 border-primary pl-md bg-lavender-tint/30 py-sm">"If you think you understand quantum mechanics, you don't understand quantum mechanics." — Richard Feynman</p>
+</article>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-md">
+<button class="hand-drawn-border bg-lavender-tint p-md blob-shadow-hover transition-all flex flex-col items-center justify-center gap-sm text-center group">
+<span class="text-3xl group-hover:scale-110 transition-transform">🗺️</span>
+<span class="font-bold text-ink-dark leading-tight">Create AI Roadmap</span>
+</button>
+<button class="hand-drawn-border bg-secondary-fixed p-md blob-shadow-hover transition-all flex flex-col items-center justify-center gap-sm text-center group">
+<span class="text-3xl group-hover:scale-110 transition-transform">❓</span>
+<span class="font-bold text-ink-dark leading-tight">Important Questions</span>
+</button>
+<button class="hand-drawn-border bg-tertiary-fixed p-md blob-shadow-hover transition-all flex flex-col items-center justify-center gap-sm text-center group">
+<span class="text-3xl group-hover:scale-110 transition-transform">⚡</span>
+<span class="font-bold text-ink-dark leading-tight">Deep Insights Deck</span>
+</button>
+</div>
+</section>
+<!-- Column 3: Tutor Buddy -->
+<aside class="border-l-4 border-ink-dark p-md bg-surface-container flex flex-col gap-md max-h-[calc(100vh-140px)]">
+<div class="flex justify-between items-center">
+<h3 class="font-headline-md text-headline-md italic">Help Agent</h3>
+<div class="flex gap-xs">
+<button class="w-8 h-8 hand-drawn-border-sm flex items-center justify-center hover:bg-white transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="ios_share">ios_share</span>
+</button>
+<button class="w-8 h-8 hand-drawn-border-sm flex items-center justify-center hover:bg-white transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="download">download</span>
+</button>
+</div>
+</div>
+<div class="flex-grow flex flex-col gap-md overflow-y-auto">
+<div class="hand-drawn-border bg-white p-sm blob-shadow relative ml-2 mt-6">
+<!-- Mascot Container -->
+<div class="absolute -top-8 -left-3 w-12 h-12 hand-drawn-border-sm bg-primary flex items-center justify-center overflow-visible transition-all duration-300" id="mascot-container">
+<div class="w-12 h-12 flex items-center justify-center" id="mascot-icon-wrapper">
+                        <!-- STITCH_SVG_START:ANIMATION_172 class="" --><div id="animated-svg-ANIMATION_172" class="" style="display:block;width:100%;height:100%;min-height:200px;"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <g id="nappy-napping">
+    <!-- Breathing Animation -->
+    <animateTransform attributeName="transform" type="translate" values="0 0; 0 -2; 0 0" dur="3s" repeatCount="indefinite"></animateTransform>
+    
+    <!-- Body (Purple) -->
+    <rect x="15" y="25" width="70" height="60" rx="8" fill="#8b5cf6" stroke="#111111" stroke-width="3"></rect>
+    
+    <!-- Ears -->
+    <rect x="20" y="10" width="20" height="20" rx="4" fill="#8b5cf6" stroke="#111111" stroke-width="3"></rect>
+    <rect x="60" y="10" width="20" height="20" rx="4" fill="#8b5cf6" stroke="#111111" stroke-width="3"></rect>
+    
+    <!-- Face Plate -->
+    <rect x="25" y="45" width="50" height="25" rx="4" fill="#111111"></rect>
+    
+    <!-- Sleeping Eyes -->
+    <g stroke="white" stroke-width="3" stroke-linecap="round">
+      <line x1="35" y1="58" x2="45" y2="58"></line>
+      <line x1="55" y1="58" x2="65" y2="58"></line>
+    </g>
+
+    <!-- Floating Zzz -->
+    <g fill="#8b5cf6" font-family="sans-serif" font-weight="bold">
+      <text x="75" y="25" font-size="12" opacity="0">
+        Z
+        <animate attributeName="opacity" values="0;1;0" dur="4s" repeatCount="indefinite" begin="0s"></animate>
+        <animate attributeName="y" values="25;10" dur="4s" repeatCount="indefinite" begin="0s"></animate>
+      </text>
+      <text x="85" y="35" font-size="8" opacity="0">
+        z
+        <animate attributeName="opacity" values="0;1;0" dur="4s" repeatCount="indefinite" begin="1s"></animate>
+        <animate attributeName="y" values="35;20" dur="4s" repeatCount="indefinite" begin="1s"></animate>
+      </text>
+    </g>
+  </g>
+</svg></div><!-- STITCH_SVG_END:ANIMATION_172 -->
+                    </div>
+</div>
+<p class="text-sm font-medium mt-2">Hey! Staggering progress on the Quantum Realm notes. Ready to dive deeper into the entanglement section?</p>
+</div>
+</div>
+<div class="mt-auto space-y-sm">
+<div class="relative">
+<textarea class="w-full hand-drawn-border bg-white p-sm text-sm focus:ring-0 focus:border-primary resize-none blob-shadow" id="chat-input" placeholder="Ask a question..." rows="3"></textarea>
+<button class="absolute bottom-2 right-2 p-xs text-primary hover:scale-110 transition-transform" id="chat-send">
+<span class="material-symbols-outlined" data-icon="send">send</span>
+</button>
+</div>
+<div class="flex flex-wrap gap-xs">
+<button class="px-2 py-1 hand-drawn-border-sm text-[10px] font-bold bg-white hover:bg-lavender-tint transition-colors">Quiz Me</button>
+<button class="px-2 py-1 hand-drawn-border-sm text-[10px] font-bold bg-white hover:bg-lavender-tint transition-colors">Summarize</button>
+</div>
+</div>
+</aside>
+</main>
+<!-- Footer (Matches SCREEN_11) -->
+<footer class="w-full py-[60px] px-margin-mobile md:px-margin-desktop flex flex-col md:flex-row justify-between items-start gap-gutter border-t-2 border-slate-obsidian bg-background">
+<div class="flex flex-col gap-4">
+<div class="flex items-center gap-2">
+<div class="flex items-center justify-center w-10 h-10 bg-primary-container retro-border hard-shadow">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1;">cloud_queue</span>
+</div>
+<span class="font-headline-md text-[32px] text-slate-obsidian font-extrabold tracking-tighter">LazyNoter</span>
+</div>
+<p class="text-on-surface-variant max-w-xs font-body-md">
+            Effortlessly Sophisticated AI. Capturing the world while you dream.
+        </p>
+<div class="flex gap-4 mt-4">
+<a class="w-10 h-10 retro-border flex items-center justify-center hover:bg-surface-container transition-colors" href="#"><span class="material-symbols-outlined">share</span></a>
+<a class="w-10 h-10 retro-border flex items-center justify-center hover:bg-surface-container transition-colors" href="#"><span class="material-symbols-outlined">terminal</span></a>
+</div>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-3 gap-12 font-body-md text-body-md">
+<div class="flex flex-col gap-4">
+<span class="font-bold text-slate-obsidian uppercase tracking-wider text-xs">Product</span>
+<a class="text-on-surface-variant hover:text-secondary transition-colors" href="#">How-to</a>
+<a class="text-on-surface-variant hover:text-secondary transition-colors" href="#">Pricing</a>
+<a class="text-on-surface-variant hover:text-secondary transition-colors" href="#">Extension</a>
+</div>
+<div class="flex flex-col gap-4">
+<span class="font-bold text-slate-obsidian uppercase tracking-wider text-xs">Company</span>
+<a class="text-on-surface-variant hover:text-secondary transition-colors" href="#">About</a>
+<a class="text-on-surface-variant hover:text-secondary transition-colors" href="#">Privacy</a>
+<a class="text-on-surface-variant hover:text-secondary transition-colors" href="#">Terms</a>
+</div>
+<div class="flex flex-col gap-4 col-span-2 md:col-span-1">
+<span class="font-bold text-slate-obsidian uppercase tracking-wider text-xs">Newsletter</span>
+<div class="flex">
+<input class="retro-border bg-white px-4 py-2 w-full focus:ring-0 focus:border-primary" placeholder="Email" type="text">
+<button class="bg-primary text-white p-2 retro-border border-l-0 hover:bg-primary-container transition-colors">
+<span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<div class="w-full mt-12 pt-8 border-t border-slate-obsidian/10 flex flex-col md:flex-row justify-between items-center opacity-60 text-xs gap-4">
+<span class="">© 2024 LazyNoter. Effortlessly Sophisticated AI.</span>
+<div class="flex gap-4">
+<span class="">Designed for focus</span>
+<span class="">v4.0.2</span>
+</div>
+</div>
+</footer>
+<script>
+    // Animation cycle logic
+    const animations = [
+        `<!-- STITCH_SVG_START:ANIMATION_172 class="" --><div id="animated-svg-ANIMATION_172" class="" style="display:block;width:100%;height:100%;min-height:200px;"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <g id="nappy-napping">
+    <!-- Breathing Animation -->
+    <animateTransform attributeName="transform" type="translate" values="0 0; 0 -2; 0 0" dur="3s" repeatCount="indefinite" />
+    
+    <!-- Body (Purple) -->
+    <rect x="15" y="25" width="70" height="60" rx="8" fill="#8b5cf6" stroke="#111111" stroke-width="3" />
+    
+    <!-- Ears -->
+    <rect x="20" y="10" width="20" height="20" rx="4" fill="#8b5cf6" stroke="#111111" stroke-width="3" />
+    <rect x="60" y="10" width="20" height="20" rx="4" fill="#8b5cf6" stroke="#111111" stroke-width="3" />
+    
+    <!-- Face Plate -->
+    <rect x="25" y="45" width="50" height="25" rx="4" fill="#111111" />
+    
+    <!-- Sleeping Eyes -->
+    <g stroke="white" stroke-width="3" stroke-linecap="round">
+      <line x1="35" y1="58" x2="45" y2="58" />
+      <line x1="55" y1="58" x2="65" y2="58" />
+    </g>
+
+    <!-- Floating Zzz -->
+    <g fill="#8b5cf6" font-family="sans-serif" font-weight="bold">
+      <text x="75" y="25" font-size="12" opacity="0">
+        Z
+        <animate attributeName="opacity" values="0;1;0" dur="4s" repeatCount="indefinite" begin="0s" />
+        <animate attributeName="y" values="25;10" dur="4s" repeatCount="indefinite" begin="0s" />
+      </text>
+      <text x="85" y="35" font-size="8" opacity="0">
+        z
+        <animate attributeName="opacity" values="0;1;0" dur="4s" repeatCount="indefinite" begin="1s" />
+        <animate attributeName="y" values="35;20" dur="4s" repeatCount="indefinite" begin="1s" />
+      </text>
+    </g>
+  </g>
+</svg></div><!-- STITCH_SVG_END:ANIMATION_172 -->`, // Nappy
+        `<!-- STITCH_SVG_START:ANIMATION_173 class="" --><div id="animated-svg-ANIMATION_173" class="" style="display:block;width:100%;height:100%;min-height:200px;"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <g id="wakey-active">
+    <!-- Body (Yellow) -->
+    <rect x="15" y="25" width="70" height="60" rx="8" fill="#facc15" stroke="#111111" stroke-width="3" />
+    
+    <!-- Ears -->
+    <rect x="20" y="10" width="20" height="20" rx="4" fill="#facc15" stroke="#111111" stroke-width="3" />
+    <rect x="60" y="10" width="20" height="20" rx="4" fill="#facc15" stroke="#111111" stroke-width="3" />
+    
+    <!-- Face Plate -->
+    <rect x="25" y="45" width="50" height="25" rx="4" fill="#111111" />
+    
+    <!-- Awake Eyes with Alert Animation -->
+    <circle cx="38" cy="58" r="4" fill="white">
+      <animate attributeName="r" values="4;5;4" dur="0.8s" repeatCount="indefinite" />
+    </circle>
+    <circle cx="62" cy="58" r="4" fill="white">
+      <animate attributeName="r" values="4;5;4" dur="0.8s" repeatCount="indefinite" />
+    </circle>
+
+    <!-- Sparkles -->
+    <path d="M10 10L12 15L17 17L12 19L10 24L8 19L3 17L8 15Z" fill="#facc15" stroke="#111111" stroke-width="1">
+      <animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite" />
+      <animateTransform attributeName="transform" type="scale" values="0.8;1.2;0.8" dur="2s" repeatCount="indefinite" />
+    </path>
+  </g>
+</svg></div><!-- STITCH_SVG_END:ANIMATION_173 -->`, // Wakey
+        `<!-- STITCH_SVG_START:ANIMATION_174 class="" --><div id="animated-svg-ANIMATION_174" class="" style="display:block;width:100%;height:100%;min-height:200px;"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <g id="drowsy-sleepy">
+    <!-- Subtle Heavy Float -->
+    <animateTransform attributeName="transform" type="translate" values="0 0; 0 3; 0 0" dur="5s" repeatCount="indefinite" />
+
+    <!-- Body (Blue) -->
+    <rect x="15" y="25" width="70" height="60" rx="8" fill="#3b82f6" stroke="#111111" stroke-width="3" />
+    
+    <!-- Ears -->
+    <rect x="20" y="10" width="20" height="20" rx="4" fill="#3b82f6" stroke="#111111" stroke-width="3" />
+    <rect x="60" y="10" width="20" height="20" rx="4" fill="#3b82f6" stroke="#111111" stroke-width="3" />
+    
+    <!-- Face Plate -->
+    <rect x="25" y="45" width="50" height="25" rx="4" fill="#111111" />
+    
+    <!-- Heavy Lidded Eyes -->
+    <g fill="white">
+      <!-- Top lids moving down -->
+      <rect x="33" y="53" width="10" height="8" rx="1" />
+      <rect x="57" y="53" width="10" height="8" rx="1" />
+      <g>
+        <rect x="33" y="53" width="10" height="4" fill="#111111">
+          <animate attributeName="height" values="2;6;2" dur="4s" repeatCount="indefinite" />
+        </rect>
+        <rect x="57" y="53" width="10" height="4" fill="#111111">
+          <animate attributeName="height" values="2;6;2" dur="4s" repeatCount="indefinite" />
+        </rect>
+      </g>
+    </g>
+
+    <!-- Sleepy Bubble -->
+    <circle cx="70" cy="70" r="5" fill="white" opacity="0.4" stroke="#111111" stroke-width="1">
+       <animate attributeName="r" values="0;8;0" dur="6s" repeatCount="indefinite" />
+       <animate attributeName="opacity" values="0;0.5;0" dur="6s" repeatCount="indefinite" />
+    </circle>
+  </g>
+</svg></div><!-- STITCH_SVG_END:ANIMATION_174 -->`  // Drowsy
+    ];
+    const containerColors = [
+        'bg-primary',      // Nappy (Purple)
+        'bg-yellow-400',   // Wakey (Yellow)
+        'bg-blue-500'      // Drowsy (Blue)
+    ];
+    
+    let currentIndex = 0;
+    const wrapper = document.getElementById('mascot-icon-wrapper');
+    const container = document.getElementById('mascot-container');
+    const input = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('chat-send');
+
+    function updateMascot(index) {
+        // Fade out transition feel
+        wrapper.style.opacity = '0';
+        setTimeout(() => {
+            wrapper.innerHTML = animations[index];
+            // Remove previous color classes and add new one
+            container.className = container.className.replace(/bg-\w+-\d+|bg-primary/, containerColors[index]);
+            wrapper.style.opacity = '1';
+        }, 150);
+    }
+
+    // Periodic cycling
+    setInterval(() => {
+        currentIndex = (currentIndex + 1) % animations.length;
+        updateMascot(currentIndex);
+    }, 8000);
+
+    // Interaction based cycling (Switch to Wakey on focus/type)
+    input.addEventListener('focus', () => {
+        currentIndex = 1; // Wakey
+        updateMascot(currentIndex);
+    });
+
+    sendBtn.addEventListener('click', () => {
+        currentIndex = 1; // Wakey
+        updateMascot(</script></body></html>
