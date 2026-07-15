@@ -13,7 +13,7 @@
 
   const shadow = root.attachShadow({ mode: 'open' });
 
-  // 1. Inject Tailwind CDN stylesheet & Google Fonts link
+  // 1. Inject Tailwind CDN stylesheet, Google Fonts, and Google Material Icons
   const linkTailwind = document.createElement('link');
   linkTailwind.rel = 'stylesheet';
   linkTailwind.href = 'https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css';
@@ -21,26 +21,31 @@
 
   const linkFonts = document.createElement('link');
   linkFonts.rel = 'stylesheet';
-  linkFonts.href = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,700;0,800;1,800&family=JetBrains+Mono:wght@700&family=Syne:wght@700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block';
+  linkFonts.href = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,700;0,800;1,800&family=JetBrains+Mono:wght@700&family=Syne:wght@700;800&display=block';
   shadow.appendChild(linkFonts);
+
+  const iconFontLink = document.createElement('link');
+  iconFontLink.rel = 'stylesheet';
+  iconFontLink.href = 'https://fonts.googleapis.com/icon?family=Material+Icons';
+  shadow.appendChild(iconFontLink);
 
   // 2. Custom CSS Styles from all 4 screens
   const style = document.createElement('style');
   style.textContent = `
-    /* Material Symbols setup inside Shadow DOM */
-    .material-symbols-outlined {
-      font-family: 'Material Symbols Outlined';
-      font-weight: normal;
+    /* Material Icons setup inside Shadow DOM */
+    .material-icons {
+      font-family: 'Material Icons' !important;
       font-style: normal;
-      font-size: 24px;
+      font-weight: normal;
+      font-variant: normal;
+      text-transform: none;
       line-height: 1;
       letter-spacing: normal;
-      text-transform: none;
-      display: inline-block;
-      white-space: nowrap;
       word-wrap: normal;
+      white-space: nowrap;
       direction: ltr;
       -webkit-font-smoothing: antialiased;
+      display: inline-block;
     }
 
     /* Mascot HUD Styles */
@@ -53,6 +58,8 @@
       justify-content: center;
       z-index: 99999;
       font-family: 'Plus Jakarta Sans', sans-serif;
+      width: 56px;
+      height: 56px;
     }
 
     .radial-ring {
@@ -117,38 +124,45 @@
 
     .mascot-center {
       position: relative;
-      width: 100px;
-      height: 100px;
+      width: 56px;
+      height: 56px;
       border-radius: 9999px;
       border: 3px solid #0F172A;
       background: white;
-      cursor: pointer;
+      cursor: grab;
       z-index: 20;
-      overflow: hidden;
+      overflow: visible; /* Let status dot protrude cleanly */
       box-shadow: 4px 4px 0px 0px rgba(0,0,0,1);
-      transition: all 0.3s ease;
+      transition: box-shadow 0.3s ease;
+      box-sizing: border-box;
     }
-
-    .mascot-center:hover {
-      transform: scale(1.05);
+    .mascot-center:active {
+      cursor: grabbing;
     }
 
     .status-dot {
       position: absolute;
-      bottom: 4px;
-      right: 4px;
-      width: 16px;
-      height: 16px;
+      bottom: 1px;
+      right: 1px;
+      width: 14px;
+      height: 14px;
       background-color: #10B981;
       border: 2px solid #0F172A;
       border-radius: 9999px;
       z-index: 25;
-      animation: pulse-green 2s infinite;
+      animation: pulse-green 1.2s infinite ease-in-out;
+      box-sizing: border-box;
     }
 
     @keyframes pulse-green {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.6; transform: scale(0.9); }
+      0%, 100% { 
+        transform: scale(1); 
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); 
+      }
+      50% { 
+        transform: scale(1.15); 
+        box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); 
+      }
     }
 
     /* Positions for 3 items in primary ring */
@@ -216,11 +230,29 @@
       to { transform: rotate(0.5deg); }
     }
     @keyframes slide-down {
-      from { transform: translateY(-100%); opacity: 0; }
+      from { transform: translateY(-20px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
     }
     .widget-animate {
       animation: slide-down 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* Fixed Boundaries Card Specification (Issue #4) */
+    .hardware-sync-card-panel {
+      position: fixed !important;
+      top: 24px !important;
+      right: 24px !important;
+      width: 320px !important;
+      height: 480px !important;
+      background: #fffbef !important; /* Authentic warm notebook color tone */
+      border: 2px solid #1e293b !important;
+      box-shadow: -6px 6px 0px #1e293b !important;
+      border-radius: 12px !important;
+      padding: 16px !important;
+      z-index: 2147483647 !important;
+      overflow: hidden !important;
+      display: flex;
+      flex-direction: column;
     }
 
     /* Workspace Locked Styles (Screen 10) */
@@ -292,39 +324,105 @@
   container.innerHTML = `
     <!-- A. MASCOT HUD OVERLAY (Screen 1) -->
     <div class="hud-anchor" id="hud-container">
+      
+      <!-- B. FLOATING HARDWARE/SYNC CHECK WIDGET (Screen 2) - Nested inside HUD container to move with dragging -->
+      <div class="widget-animate hardware-sync-card-panel sketch-paper" id="ln-notification-overlay" style="display: none; z-index: 2147483647;">
+        <!-- Close trigger -->
+        <button id="ln-widget-close" class="absolute top-2 right-2 text-gray-800 hover:text-red-500 font-bold focus:outline-none" style="background:none; border:none; cursor:pointer; z-index: 10;">✕</button>
+        <!-- Inner content wrapper -->
+        <div class="flex-grow flex flex-col justify-between space-y-3 text-gray-900 relative h-full">
+          <!-- Header -->
+          <div class="text-center space-y-1 pb-1">
+            <h1 class="text-3xl font-extrabold italic text-purple-800" style="font-family: 'Syne', sans-serif;">LazyNoter</h1>
+            <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest">Hardware & Sync Check</p>
+          </div>
+          <!-- Verification Cluster -->
+          <div class="grid grid-cols-2 gap-3">
+            <!-- Mic (Ready) -->
+            <div class="hand-drawn-border-sm bg-white p-2.5 flex flex-col items-center gap-1 hover:rotate-1 transition-transform cursor-default">
+              <div class="w-8 h-8 rounded-full border-2 border-gray-900 flex items-center justify-center bg-green-100 text-green-600">
+                <span class="material-icons text-[18px]">mic</span>
+              </div>
+              <span class="text-[10px] font-bold">MIC</span>
+              <span class="text-[10px] text-green-600 font-bold">READY</span>
+            </div>
+            <!-- Camera (Missing) -->
+            <div class="hand-drawn-border-sm bg-white p-2.5 flex flex-col items-center gap-1 hover:-rotate-1 transition-transform cursor-default">
+              <div class="w-8 h-8 rounded-full border-2 border-gray-900 flex items-center justify-center bg-red-100 text-red-600">
+                <span class="material-icons text-[18px]">videocam</span>
+              </div>
+              <span class="text-[10px] font-bold">CAM</span>
+              <span class="text-[10px] text-red-600 font-bold underline decoration-wavy">MISSING</span>
+            </div>
+          </div>
+          <!-- Interactive Sync Matrix -->
+          <div class="space-y-3 py-1">
+            <div class="space-y-1">
+              <label class="text-[10px] font-bold flex items-center gap-1">
+                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="inline-block align-middle text-purple-800"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="m10 9 5 3-5 3V9z"></path></svg>
+                GOOGLE MEET SYNC
+              </label>
+              <input id="ln-meet-input" class="w-full bg-white hand-drawn-input px-3 py-2 text-xs font-mono focus:outline-none placeholder-gray-400" placeholder="Paste Google Meet Link..." type="text">
+            </div>
+            <div class="hand-drawn-border-sm bg-white p-2.5 flex items-center justify-between">
+              <div class="flex items-center gap-1">
+                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="inline-block align-middle text-purple-800"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                <span class="text-xs">Notion: <span class="font-bold">Connected</span></span>
+              </div>
+              <div class="w-5 h-5 border-2 border-gray-900 flex items-center justify-center bg-purple-600 text-white">
+                <span class="material-icons text-xs font-bold">check</span>
+              </div>
+            </div>
+          </div>
+          <!-- Warning Area -->
+          <div class="bg-yellow-50 border-2 border-dashed border-gray-900 p-2.5 rounded-lg flex items-start gap-1">
+            <span class="material-icons text-purple-800 shrink-0 text-[16px]">info</span>
+            <p class="text-[10px] leading-tight text-gray-700">Camera access required. Please enable it in your browser bar above.</p>
+          </div>
+          <!-- Primary Action -->
+          <div class="pt-1 mt-auto">
+            <button class="w-full py-2 hand-drawn-border bg-gray-200 text-gray-500 font-bold opacity-60 cursor-not-allowed flex items-center justify-center gap-2 transition-all" disabled id="ln-widget-start">
+              [ START SESSION ]
+              <span class="material-icons text-[18px]">lock</span>
+            </button>
+            <p class="text-center text-[10px] text-gray-400 italic mt-1" id="ln-widget-status">Waiting for hardware unlock...</p>
+          </div>
+        </div>
+      </div>
+
       <!-- Secondary Ring -->
       <div class="radial-ring secondary-ring" id="secondary-ring">
         <div class="radial-item pos-s1 bg-white text-gray-900" id="btn-sync-check" title="Hardware/Sync Check">
-          <span class="material-symbols-outlined">sync</span>
+          <span class="material-icons">sync</span>
         </div>
         <div class="radial-item pos-s2 bg-white text-gray-900" id="btn-volume" title="Mute/Unmute Audio">
-          <span class="material-symbols-outlined">volume_up</span>
+          <span class="material-icons">volume_up</span>
         </div>
         <div class="radial-item pos-s3 bg-white text-gray-900" id="btn-dashboard" title="Open Master Workstation">
-          <span class="material-symbols-outlined">monitor</span>
+          <span class="material-icons">desktop_windows</span>
         </div>
       </div>
 
       <!-- Primary Ring -->
       <div class="radial-ring primary-ring" id="primary-ring">
         <div class="radial-item pos-1 bg-red-500 text-white" id="btn-lock-workspace" title="Lock Workstation">
-          <span class="material-symbols-outlined">stop</span>
+          <span class="material-icons">stop</span>
         </div>
         <div class="radial-item pos-2 bg-purple-500 text-white" id="btn-open-history" title="Open Mastery History Hub">
-          <span class="material-symbols-outlined">pause</span>
+          <span class="material-icons">pause</span>
         </div>
         <div class="radial-item pos-3 bg-yellow-500 text-white" id="settings-trigger" title="Settings Menu">
-          <span class="material-symbols-outlined">settings</span>
+          <span class="material-icons">settings</span>
         </div>
       </div>
 
       <!-- Center Mascot (The trigger) -->
       <div class="mascot-center nappy-theme" id="ln-avatar-trigger">
         <div class="ink-texture absolute inset-0"></div>
-        <div class="w-full h-full flex items-center justify-center p-2" id="mascot-sprite-container">
-          <!-- Sprite: Sleeping Mascot -->
+        <div class="w-full h-full flex items-center justify-center p-1.5" id="mascot-sprite-container">
+          <!-- Sprite: Sleeping Mascot (Inlined ID: 1a719fbf2fff44f28cd0924eefa2822f) -->
           <div class="w-full h-full block" id="sprite-nappy">
-            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="w-full h-full" preserveAspectRatio="xMidYMid meet">
               <g id="nappy-napping">
                 <animateTransform attributeName="transform" type="translate" values="0 0; 0 -2; 0 0" dur="3s" repeatCount="indefinite" />
                 <rect x="15" y="25" width="70" height="60" rx="8" fill="#8b5cf6" stroke="#111111" stroke-width="3" />
@@ -350,118 +448,54 @@
               </g>
             </svg>
           </div>
-          <!-- Sprite: Active Mascot -->
+          <!-- Sprite: Active Mascot (Inlined ID: 772e3cd39beb4983a273597a5703169d.svg) -->
           <div class="w-full h-full hidden" id="sprite-wakey">
-            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="w-full h-full" id="svg-772e3cd39beb4983a273597a5703169d" preserveAspectRatio="xMidYMid meet">
               <g id="wakey-active">
-                <rect x="15" y="25" width="70" height="60" rx="8" fill="#facc15" stroke="#111111" stroke-width="3" />
-                <rect x="20" y="10" width="20" height="20" rx="4" fill="#facc15" stroke="#111111" stroke-width="3" />
-                <rect x="60" y="10" width="20" height="20" rx="4" fill="#facc15" stroke="#111111" stroke-width="3" />
-                <rect x="25" y="45" width="50" height="25" rx="4" fill="#111111" />
-                <circle cx="38" cy="58" r="4" fill="white">
-                  <animate attributeName="r" values="4;5;4" dur="0.8s" repeatCount="indefinite" />
+                <rect fill="#facc15" height="60" rx="8" stroke="#111111" stroke-width="3" width="70" x="15" y="25"></rect>
+                <rect fill="#facc15" height="20" rx="4" stroke="#111111" stroke-width="3" width="20" x="20" y="10"></rect>
+                <rect fill="#facc15" height="20" rx="4" stroke="#111111" stroke-width="3" width="20" x="60" y="10"></rect>
+                <rect fill="#111111" height="25" rx="4" width="50" x="25" y="45"></rect>
+                <circle cx="38" cy="58" fill="white" r="4">
+                  <animate attributeName="r" dur="0.8s" repeatCount="indefinite" values="4;5;4"></animate>
                 </circle>
-                <circle cx="62" cy="58" r="4" fill="white">
-                  <animate attributeName="r" values="4;5;4" dur="0.8s" repeatCount="indefinite" />
+                <circle cx="62" cy="58" fill="white" r="4">
+                  <animate attributeName="r" dur="0.8s" repeatCount="indefinite" values="4;5;4"></animate>
                 </circle>
-                <circle cx="38" cy="58" r="1.5" fill="#111111" />
-                <circle cx="62" cy="58" r="1.5" fill="#111111" />
+                <path d="M10 10L12 15L17 17L12 19L10 24L8 19L3 17L8 15Z" fill="#facc15" stroke="#111111" stroke-width="1">
+                  <animate attributeName="opacity" dur="2s" repeatCount="indefinite" values="0;1;0"></animate>
+                  <animateTransform attributeName="transform" dur="2s" repeatCount="indefinite" type="scale" values="0.8;1.2;0.8"></animateTransform>
+                </path>
               </g>
             </svg>
           </div>
-          <!-- Sprite: Tired Mascot -->
+          <!-- Sprite: Tired Mascot (Inlined ID: bcbecf819e7548d7a2fc4fa1af9aaca0.svg) -->
           <div class="w-full h-full hidden" id="sprite-drowsy">
-            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
-              <g id="drowsy-sleepy">
-                <animateTransform attributeName="transform" type="translate" values="0 0; 0 3; 0 0" dur="5s" repeatCount="indefinite" />
-                <rect x="15" y="25" width="70" height="60" rx="8" fill="#3b82f6" stroke="#111111" stroke-width="3" />
-                <rect x="20" y="10" width="20" height="20" rx="4" fill="#3b82f6" stroke="#111111" stroke-width="3" />
-                <rect x="60" y="10" width="20" height="20" rx="4" fill="#3b82f6" stroke="#111111" stroke-width="3" />
-                <rect x="25" y="45" width="50" height="25" rx="4" fill="#111111" />
-                <g fill="white">
-                  <rect x="33" y="53" width="10" height="8" rx="1" />
-                  <rect x="57" y="53" width="10" height="8" rx="1" />
-                  <rect x="33" y="53" width="10" height="4" fill="#111111">
-                    <animate attributeName="height" values="2;6;2" dur="4s" repeatCount="indefinite" />
-                  </rect>
-                  <rect x="57" y="53" width="10" height="4" fill="#111111">
-                    <animate attributeName="height" values="2;6;2" dur="4s" repeatCount="indefinite" />
-                  </rect>
-                </g>
-                <circle cx="70" cy="70" r="5" fill="white" opacity="0.4" stroke="#111111" stroke-width="1">
-                  <animate attributeName="r" values="0;8;0" dur="6s" repeatCount="indefinite" />
-                  <animate attributeName="opacity" values="0;0.5;0" dur="6s" repeatCount="indefinite" />
-                </circle>
+            <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" class="w-full h-full" id="svg-bcbecf819e7548d7a2fc4fa1af9aaca0" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <radialGradient cx="50%" cy="50%" id="drowsyGlow" r="50%">
+                  <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.3"></stop>
+                  <stop offset="100%" stop-color="#60a5fa" stop-opacity="0"></stop>
+                </radialGradient>
+              </defs>
+              <circle cx="200" cy="200" fill="url(#drowsyGlow)" r="180"></circle>
+              <g id="drowsy-lidded">
+                <animateTransform attributeName="transform" dur="5s" repeatCount="indefinite" type="translate" values="0 0; 2 0; 0 0"></animateTransform>
+                <rect fill="#60a5fa" height="180" rx="20" stroke="#111111" stroke-width="8" width="200" x="100" y="120"></rect>
+                <rect fill="#60a5fa" height="60" rx="10" stroke="#111111" stroke-width="8" width="50" x="110" y="80"></rect>
+                <rect fill="#60a5fa" height="60" rx="10" stroke="#111111" stroke-width="8" width="50" x="240" y="80"></rect>
+                <rect fill="#111111" height="70" rx="10" width="160" x="120" y="170"></rect>
+                <path d="M140 210 Q165 190 190 210" fill="none" stroke="white" stroke-linecap="round" stroke-width="10"></path>
+                <path d="M210 210 Q235 190 260 210" fill="none" stroke="white" stroke-linecap="round" stroke-width="10"></path>
+                <rect fill="#111111" height="30" width="120" x="140" y="190">
+                  <animate attributeName="height" dur="4s" repeatCount="indefinite" values="0;30;0"></animate>
+                </rect>
               </g>
             </svg>
           </div>
         </div>
         <div class="status-dot"></div>
       </div>
-    </div>
-
-    <!-- B. FLOATING HARDWARE/SYNC CHECK WIDGET (Screen 2) -->
-    <div class="widget-animate max-w-[380px] w-full" id="ln-notification-overlay" style="display: none; position: fixed; top: 20px; right: 20px; z-index: 2147483645;">
-      <main class="sketch-paper hand-drawn-border p-4 pt-6 space-y-3 blob-shadow relative overflow-hidden text-gray-900">
-        <!-- Close trigger -->
-        <button id="ln-widget-close" class="absolute top-2 right-2 text-gray-800 hover:text-red-500 font-bold focus:outline-none" style="background:none; border:none; cursor:pointer;">✕</button>
-        <!-- Header -->
-        <div class="text-center space-y-1 pb-2">
-          <h1 class="text-3xl font-extrabold italic text-purple-800" style="font-family: 'Syne', sans-serif;">LazyNoter</h1>
-          <p class="text-[10px] text-gray-500 font-bold uppercase tracking-widest">Hardware & Sync Check</p>
-        </div>
-        <!-- Verification Cluster -->
-        <div class="grid grid-cols-2 gap-3">
-          <!-- Mic (Ready) -->
-          <div class="hand-drawn-border-sm bg-white p-3 flex flex-col items-center gap-1 hover:rotate-1 transition-transform cursor-default">
-            <div class="w-8 h-8 rounded-full border-2 border-gray-900 flex items-center justify-center bg-green-100 text-green-600">
-              <span class="material-symbols-outlined text-[18px]">mic</span>
-            </div>
-            <span class="text-[10px] font-bold">MIC</span>
-            <span class="text-[10px] text-green-600 font-bold">READY</span>
-          </div>
-          <!-- Camera (Missing) -->
-          <div class="hand-drawn-border-sm bg-white p-3 flex flex-col items-center gap-1 hover:-rotate-1 transition-transform cursor-default">
-            <div class="w-8 h-8 rounded-full border-2 border-gray-900 flex items-center justify-center bg-red-100 text-red-600">
-              <span class="material-symbols-outlined text-[18px]">videocam</span>
-            </div>
-            <span class="text-[10px] font-bold">CAM</span>
-            <span class="text-[10px] text-red-600 font-bold underline decoration-wavy">MISSING</span>
-          </div>
-        </div>
-        <!-- Interactive Sync Matrix -->
-        <div class="space-y-3 py-1">
-          <div class="space-y-1">
-            <label class="text-[10px] font-bold flex items-center gap-1">
-              <span class="material-symbols-outlined text-[14px]">video_chat</span>
-              GOOGLE MEET SYNC
-            </label>
-            <input id="ln-meet-input" class="w-full bg-white hand-drawn-input px-3 py-2 text-xs font-mono focus:outline-none placeholder-gray-400" placeholder="Paste Google Meet Link..." type="text">
-          </div>
-          <div class="hand-drawn-border-sm bg-white p-3 flex items-center justify-between">
-            <div class="flex items-center gap-1">
-              <span class="material-symbols-outlined text-[16px]">description</span>
-              <span class="text-xs">Notion: <span class="font-bold">Connected</span></span>
-            </div>
-            <div class="w-5 h-5 border-2 border-gray-900 flex items-center justify-center bg-purple-600 text-white">
-              <span class="material-symbols-outlined text-xs font-bold">check</span>
-            </div>
-          </div>
-        </div>
-        <!-- Warning Area -->
-        <div class="bg-yellow-50 border-2 border-dashed border-gray-900 p-3 rounded-lg flex items-start gap-1">
-          <span class="material-symbols-outlined text-purple-800 shrink-0 text-[16px]">info</span>
-          <p class="text-[10px] leading-tight text-gray-700">Camera access required. Please enable it in your browser bar above.</p>
-        </div>
-        <!-- Primary Action -->
-        <div class="pt-2">
-          <button class="w-full py-2 hand-drawn-border bg-gray-200 text-gray-500 font-bold opacity-60 cursor-not-allowed flex items-center justify-center gap-2 transition-all" disabled id="ln-widget-start">
-            [ START SESSION ]
-            <span class="material-symbols-outlined text-[18px]">lock</span>
-          </button>
-          <p class="text-center text-[10px] text-gray-400 italic mt-1" id="ln-widget-status">Waiting for hardware unlock...</p>
-        </div>
-      </main>
     </div>
 
     <!-- C. MASTERY HISTORY HUB / WORKSTATION VIEW (Screen 9) -->
@@ -471,7 +505,7 @@
         <nav class="flex justify-between items-center px-6 py-4 bg-gray-50 border-b-2 border-gray-900">
           <div class="flex items-center gap-2">
             <div class="flex items-center justify-center w-8 h-8 bg-purple-600 retro-border hard-shadow">
-              <span class="material-symbols-outlined text-white text-[18px]">cloud_queue</span>
+              <span class="material-icons text-white text-[18px]">cloud_queue</span>
             </div>
             <span class="text-xl font-black text-purple-600 tracking-tighter" style="font-family: 'Syne', sans-serif;">LazyNoter Workstation</span>
           </div>
@@ -486,7 +520,7 @@
           <aside class="border-r-2 border-gray-900 p-4 overflow-y-auto bg-gray-100 flex flex-col gap-4">
             <div class="flex justify-between items-end pb-2 border-b border-gray-300">
               <h2 class="font-bold italic text-sm">Session History</h2>
-              <span class="material-symbols-outlined text-purple-600 text-[18px]">history</span>
+              <span class="material-icons text-purple-600 text-[18px]">history</span>
             </div>
             <div class="space-y-3">
               <div class="hand-drawn-border bg-white p-3 blob-shadow cursor-pointer border-purple-600">
@@ -554,10 +588,10 @@
                 <h1 class="text-3xl italic text-purple-700 font-extrabold" style="font-family: 'Syne', sans-serif;">Mastering The Quantum Realm</h1>
                 <div class="flex gap-4 mt-2">
                   <span class="flex items-center gap-1 text-[10px] font-bold text-gray-500">
-                    <span class="material-symbols-outlined text-[16px]">schedule</span> 42 min session
+                    <span class="material-icons text-[16px]">schedule</span> 42 min session
                   </span>
                   <span class="flex items-center gap-1 text-[10px] font-bold text-gray-500">
-                    <span class="material-symbols-outlined text-[16px]">description</span> 1.2k words
+                    <span class="material-icons text-[16px]">description</span> 1.2k words
                   </span>
                 </div>
               </header>
@@ -689,11 +723,62 @@
   `;
   shadow.appendChild(container);
 
-  // 4. Interaction logic setup
-  const trigger = shadow.getElementById('ln-avatar-trigger');
+  // 4. Repositioning drag-and-drop logic with click vs drag threshold (5px)
+  let isDragging = false;
+  let isMousePressed = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let initialLeft = 0;
+  let initialTop = 0;
+
+  const hudContainer = shadow.getElementById('hud-container');
+  const avatarTrigger = shadow.getElementById('ln-avatar-trigger');
+
+  avatarTrigger.addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return; // Only left mouse button
+    isMousePressed = true;
+    isDragging = false;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+
+    const rect = hudContainer.getBoundingClientRect();
+    initialLeft = rect.left;
+    initialTop = rect.top;
+
+    e.preventDefault(); // Prevent text selection/highlighting
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if (!isMousePressed) return;
+
+    const dx = e.clientX - dragStartX;
+    const dy = e.clientY - dragStartY;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    if (distance > 5) {
+      isDragging = true;
+    }
+
+    if (isDragging) {
+      hudContainer.style.bottom = 'auto';
+      hudContainer.style.right = 'auto';
+      hudContainer.style.left = `${initialLeft + dx}px`;
+      hudContainer.style.top = `${initialTop + dy}px`;
+    }
+  });
+
+  document.addEventListener('mouseup', (e) => {
+    if (!isMousePressed) return;
+    isMousePressed = false;
+    // Delay resetting isDragging to let click handler evaluate it
+    setTimeout(() => {
+      isDragging = false;
+    }, 100);
+  });
+
+  // 5. Interaction controller logic
   const primaryRing = shadow.getElementById('primary-ring');
   const secondaryRing = shadow.getElementById('secondary-ring');
-  const mascotNode = shadow.getElementById('ln-avatar-trigger');
 
   // Sprites
   const spriteNappy = shadow.getElementById('sprite-nappy');
@@ -711,7 +796,7 @@
 
   function setState(state) {
     currentState = state;
-    mascotNode.className = `mascot-center ${state}-theme`;
+    avatarTrigger.className = `mascot-center ${state}-theme`;
     
     // Hide all sprites first
     spriteNappy.classList.add('hidden');
@@ -724,9 +809,9 @@
     if (state === 'drowsy') spriteDrowsy.classList.remove('hidden');
 
     // Snap Animation
-    mascotNode.classList.remove('awakened-snap');
-    void mascotNode.offsetWidth; // force reflow
-    mascotNode.classList.add('awakened-snap');
+    avatarTrigger.classList.remove('awakened-snap');
+    void avatarTrigger.offsetWidth; // force reflow
+    avatarTrigger.classList.add('awakened-snap');
 
     // Color Glow
     const colorMap = {
@@ -734,19 +819,19 @@
       'nappy': '#E9D5FF',
       'drowsy': '#BFDBFE'
     };
-    mascotNode.style.boxShadow = `0 0 30px ${colorMap[state]}, 4px 4px 0px 0px rgba(0,0,0,1)`;
+    avatarTrigger.style.boxShadow = `0 0 30px ${colorMap[state]}, 4px 4px 0px 0px rgba(0,0,0,1)`;
   }
 
   function togglePrimary() {
     primaryOpen = !primaryOpen;
     if (primaryOpen) {
       primaryRing.classList.add('active');
-      mascotNode.classList.add('glow-active');
+      avatarTrigger.classList.add('glow-active');
       if (currentState === 'nappy') setState('wakey');
     } else {
       primaryRing.classList.remove('active');
       secondaryRing.classList.remove('active');
-      mascotNode.classList.remove('glow-active');
+      avatarTrigger.classList.remove('glow-active');
       secondaryOpen = false;
     }
   }
@@ -760,9 +845,12 @@
     }
   }
 
-  // Click Trigger Event
-  trigger.addEventListener('click', (e) => {
+  // Click Trigger Event (Suppress if dragging occurred)
+  avatarTrigger.addEventListener('click', (e) => {
     e.stopPropagation();
+    if (isDragging) {
+      return;
+    }
     togglePrimary();
   });
 
@@ -788,13 +876,13 @@
 
   shadow.getElementById('btn-dashboard').addEventListener('click', (e) => {
     e.stopPropagation();
-    masteryModal.style.display = 'flex';
+    window.open('https://lazy-noter-pro.vercel.app/workstation', '_blank');
     togglePrimary(); // Collapse HUD
   });
 
   shadow.getElementById('btn-open-history').addEventListener('click', (e) => {
     e.stopPropagation();
-    masteryModal.style.display = 'flex';
+    window.open('https://lazy-noter-pro.vercel.app/workstation', '_blank');
     togglePrimary(); // Collapse HUD
   });
 
@@ -832,8 +920,11 @@
       widgetStart.disabled = false;
       widgetStart.classList.remove('bg-gray-200', 'text-gray-500', 'opacity-60', 'cursor-not-allowed');
       widgetStart.classList.add('bg-purple-700', 'text-white', 'hover:scale-102', 'active:scale-95');
-      // Hide lock icon, wait check
-      widgetStart.querySelector('.material-symbols-outlined').style.display = 'none';
+      
+      // Hide lock icon, update status
+      const lockIcon = widgetStart.querySelector('.material-icons');
+      if (lockIcon) lockIcon.style.display = 'none';
+      
       widgetStatus.textContent = "All systems go! ✨";
       widgetStatus.classList.remove('text-gray-400');
       widgetStatus.classList.add('text-purple-700', 'font-bold');
@@ -842,7 +933,10 @@
       widgetStart.disabled = true;
       widgetStart.classList.add('bg-gray-200', 'text-gray-500', 'opacity-60', 'cursor-not-allowed');
       widgetStart.classList.remove('bg-purple-700', 'text-white', 'hover:scale-102', 'active:scale-95');
-      widgetStart.querySelector('.material-symbols-outlined').style.display = 'inline-block';
+      
+      const lockIcon = widgetStart.querySelector('.material-icons');
+      if (lockIcon) lockIcon.style.display = 'inline-block';
+      
       widgetStatus.textContent = "Waiting for hardware unlock...";
       widgetStatus.classList.add('text-gray-400');
       widgetStatus.classList.remove('text-purple-700', 'font-bold');

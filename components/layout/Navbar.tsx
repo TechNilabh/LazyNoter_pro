@@ -89,6 +89,16 @@ export const Navbar: React.FC = () => {
           >
             About
           </Link>
+          <Link
+            href="/workstation"
+            className={`transition-colors duration-100 relative py-1 ${
+              isLinkActive('/workstation')
+                ? 'text-[#6366F1] after:content-[""] after:absolute after:bottom-0 after:left-0 after:width-full after:h-[2.5px] after:bg-[#6366F1]'
+                : 'text-[#494454] hover:text-[#6366F1]'
+            }`}
+          >
+            Workstation
+          </Link>
         </div>
 
         {/* Action Button & Avatar */}
