@@ -1,0 +1,60 @@
+<svg height="100%" viewbox="0 0 500 500" width="100%" xmlns="http://www.w3.org/2000/svg">
+<!-- Interactive Background Glow -->
+<defs>
+<radialgradient cx="50%" cy="50%" id="sleepGlow" r="50%">
+<stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.1"></stop>
+<stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"></stop>
+</radialgradient>
+</defs>
+<circle cx="250" cy="250" fill="url(#sleepGlow)" r="200">
+<animate attributename="opacity" dur="4s" repeatcount="indefinite" values="0.3;0.6;0.3"></animate>
+</circle>
+<!-- Ground Shadow -->
+<ellipse cx="250" cy="400" fill="black" opacity="0.05" rx="100" ry="15">
+<animate attributename="rx" dur="4s" repeatcount="indefinite" values="100;110;100"></animate>
+</ellipse>
+<!-- Sleeping Nappy Group (Shifted for 500x500 viewBox) -->
+<g id="nappy-sleeping">
+<animatetransform attributename="transform" dur="4s" repeatcount="indefinite" type="translate" values="0 0; 0 -10; 0 0"></animatetransform>
+<!-- Body Group centered around 250, 250 -->
+<g transform="translate(205, 280)">
+<!-- Ears -->
+<path d="M10 -25 Q5 -45 25 -45 Q45 -45 40 -25" fill="#8b5cf6" stroke="#111111" stroke-width="4"></path>
+<path d="M70 -25 Q65 -45 85 -45 Q105 -45 100 -25" fill="#8b5cf6" stroke="#111111" stroke-width="4"></path>
+<!-- Body (Boxy) -->
+<path d="M5 0 Q0 0 0 10 L0 100 Q0 115 15 115 L95 115 Q110 115 110 100 L110 10 Q110 0 105 0 Z" fill="#8b5cf6" stroke="#111111" stroke-width="4"></path>
+<!-- Face Plate -->
+<path d="M20 25 Q15 25 15 32 L15 65 Q15 72 20 72 L90 72 Q95 72 95 65 L95 32 Q95 25 90 25 Z" fill="#111111"></path>
+<!-- Sleeping Eyes -->
+<g stroke="white" stroke-linecap="round" stroke-width="4">
+<line x1="30" x2="45" y1="48" y2="48"></line>
+<line x1="65" x2="80" y1="48" y2="48"></line>
+</g>
+</g>
+<!-- The Lock (Hand-drawn style) -->
+<g transform="translate(330, 330)">
+<!-- Shackle -->
+<path d="M10 0 Q10 -25 30 -25 Q50 -25 50 0 L50 15 L10 15" fill="none" stroke="#111111" stroke-width="5"></path>
+<!-- Lock Body -->
+<rect fill="#facc15" height="50" rx="4" stroke="#111111" stroke-width="4" width="60" x="0" y="15"></rect>
+<!-- Keyhole -->
+<circle cx="30" cy="40" fill="#111111" r="5"></circle>
+<path d="M30 40 L30 55" stroke="#111111" stroke-linecap="round" stroke-width="4"></path>
+</g>
+</g>
+<!-- Floating Zzz -->
+<g fill="#8b5cf6" font-family="sans-serif" font-weight="bold">
+<text font-size="30" opacity="0" x="350" y="220">
+      Z
+      <animate attributename="opacity" begin="0s" dur="4s" repeatcount="indefinite" values="0;1;0"></animate>
+<animate attributename="y" begin="0s" dur="4s" repeatcount="indefinite" values="220;140"></animate>
+<animate attributename="x" begin="0s" dur="4s" repeatcount="indefinite" values="350;380"></animate>
+</text>
+<text font-size="20" opacity="0" x="380" y="200">
+      z
+      <animate attributename="opacity" begin="1s" dur="4s" repeatcount="indefinite" values="0;1;0"></animate>
+<animate attributename="y" begin="1s" dur="4s" repeatcount="indefinite" values="200;120"></animate>
+<animate attributename="x" begin="1s" dur="4s" repeatcount="indefinite" values="380;410"></animate>
+</text>
+</g>
+</svg>
