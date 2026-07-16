@@ -2,3 +2,4 @@ issues to fix:
 1.facebook oauth fail
 2.github oauth fail refirection issues
 3. email mfa failing check brevo
+4. built the app now the extension portion
