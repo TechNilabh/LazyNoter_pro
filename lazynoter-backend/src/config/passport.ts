@@ -1,3 +1,4 @@
+import { oauth } from "./env";
 import passport from "passport";
 import {
   Strategy as GoogleStrategy,
@@ -80,93 +81,86 @@ async function findOrCreateOAuthUser(
   }
 }
 
-const BACKEND_URL = process.env.BACKEND_URL?.trim() || "http://localhost:8080";
-
 // ---------------------------------------------------------------------------
 // Google OAuth 2.0 Strategy
-// Hard-coded callback URLs are replaced by dynamic env callback URLs to prevent redirect_uri_mismatch.
 // ---------------------------------------------------------------------------
-passport.use(
-  new GoogleStrategy(
-    {
-      clientID: process.env.GOOGLE_CLIENT_ID?.trim() ?? "",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET?.trim() ?? "",
-      callbackURL: process.env.GOOGLE_CALLBACK_URL?.trim() || `${BACKEND_URL}/api/v1/auth/google/callback`,
-      scope: ["profile", "email"],
-      passReqToCallback: true,
-    },
-    async (
-      _req: any,
-      _accessToken: string,
-      _refreshToken: string,
-      profile: any,
-      done: any
-    ) => {
-      const email = profile.emails?.[0]?.value;
-      const name = profile.displayName;
-      const avatarUrl = profile.photos?.[0]?.value;
-      await findOrCreateOAuthUser("GOOGLE", profile.id, email, name, avatarUrl, done);
-    }
-  )
-);
+if (oauth.google) {
+  passport.use(
+    new GoogleStrategy(
+      {
+        ...oauth.google,
+        scope: ["profile", "email"],
+        passReqToCallback: true,
+      },
+      async (
+        _req: any,
+        _accessToken: string,
+        _refreshToken: string,
+        profile: any,
+        done: any
+      ) => {
+        const email = profile.emails?.[0]?.value;
+        const name = profile.displayName;
+        const avatarUrl = profile.photos?.[0]?.value;
+        await findOrCreateOAuthUser("GOOGLE", profile.id, email, name, avatarUrl, done);
+      }
+    )
+  );
+}
 
 // ---------------------------------------------------------------------------
 // GitHub OAuth 2.0 Strategy
 // ---------------------------------------------------------------------------
-const targetCallback = process.env.NODE_ENV === 'production' 
-  ? 'https://lazynoter-pro.onrender.com/api/v1/auth/github/callback'
-  : 'http://localhost:8080/api/v1/auth/github/callback';
-
-passport.use(
-  new GitHubStrategy(
-    {
-      clientID: process.env.GITHUB_CLIENT_ID?.trim() ?? "",
-      clientSecret: process.env.GITHUB_CLIENT_SECRET?.trim() ?? "",
-      callbackURL: process.env.GITHUB_CALLBACK_URL?.trim() || targetCallback,
-      scope: ["user:email"],
-      passReqToCallback: true,
-    },
-    async (
-      _req: any,
-      _accessToken: string,
-      _refreshToken: string,
-      profile: any,
-      done: any
-    ) => {
-      const email = profile.emails?.[0]?.value;
-      const name = profile.displayName ?? profile.username;
-      const avatarUrl = profile.photos?.[0]?.value;
-      await findOrCreateOAuthUser("GITHUB", profile.id, email, name, avatarUrl, done);
-    }
-  )
-);
+if (oauth.github) {
+  passport.use(
+    new GitHubStrategy(
+      {
+        ...oauth.github,
+        scope: ["user:email"],
+        passReqToCallback: true,
+      },
+      async (
+        _req: any,
+        _accessToken: string,
+        _refreshToken: string,
+        profile: any,
+        done: any
+      ) => {
+        const email = profile.emails?.[0]?.value;
+        const name = profile.displayName ?? profile.username;
+        const avatarUrl = profile.photos?.[0]?.value;
+        await findOrCreateOAuthUser("GITHUB", profile.id, email, name, avatarUrl, done);
+      }
+    )
+  );
+}
 
 // ---------------------------------------------------------------------------
 // Facebook OAuth 2.0 Strategy
 // ---------------------------------------------------------------------------
-passport.use(
-  new FacebookStrategy(
-    {
-      clientID: process.env.FACEBOOK_CLIENT_ID?.trim() ?? "",
-      clientSecret: process.env.FACEBOOK_CLIENT_SECRET?.trim() ?? "",
-      callbackURL: process.env.FACEBOOK_CALLBACK_URL?.trim() || `${BACKEND_URL}/api/v1/auth/facebook/callback`,
-      profileFields: ["id", "emails", "displayName", "photos"],
-      scope: ["email"],
-      passReqToCallback: true,
-    },
-    async (
-      _req: any,
-      _accessToken: string,
-      _refreshToken: string,
-      profile: any,
-      done: any
-    ) => {
-      const email = profile.emails?.[0]?.value;
-      const name = profile.displayName;
-      const avatarUrl = profile.photos?.[0]?.value;
-      await findOrCreateOAuthUser("FACEBOOK", profile.id, email, name, avatarUrl, done);
-    }
-  )
-);
+if (oauth.facebook) {
+  passport.use(
+    new FacebookStrategy(
+      {
+        ...oauth.facebook,
+        profileFields: ["id", "emails", "displayName", "photos"],
+        scope: ["email", "public_profile"],
+        passReqToCallback: true,
+      },
+      async (
+        _req: any,
+        _accessToken: string,
+        _refreshToken: string,
+        profile: any,
+        done: any
+      ) => {
+        const email = profile.emails?.[0]?.value;
+        const name = profile.displayName;
+        const avatarUrl = profile.photos?.[0]?.value;
+        await findOrCreateOAuthUser("FACEBOOK", profile.id, email, name, avatarUrl, done);
+      }
+    )
+  );
+}
 
 export default passport;

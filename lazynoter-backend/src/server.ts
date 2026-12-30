@@ -1,17 +1,10 @@
-import "dotenv/config";
+import { allowedOrigins, NODE_ENV, oauth, PORT } from "./config/env";
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import passport from "./config/passport";
 import authRoutes from "./routes/auth.routes";
 import { authLimiter } from "./middleware/rateLimiter";
-
-// ---------------------------------------------------------------------------
-// Environment
-// ---------------------------------------------------------------------------
-const PORT = parseInt(process.env.PORT ?? "8080", 10);
-const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN?.trim() ?? "http://localhost:3000";
-const NODE_ENV = process.env.NODE_ENV ?? "development";
 
 const app = express();
 
@@ -29,11 +22,6 @@ app.use(cookieParser());
 // ============================================================================
 // [2] CORS
 // ============================================================================
-const allowedOrigins = [
-  "http://localhost:3000",
-  "https://lazy-noter-pro.vercel.app",
-  ALLOWED_ORIGIN
-].filter(Boolean);
 
 const corsOptions = {
   origin: (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
@@ -127,13 +115,10 @@ app.use(
 // [8] START SERVER
 // ============================================================================
 app.listen(PORT, () => {
-  console.log("╔═══════════════════════════════════════════════════╗");
-  console.log("║         LazyNoter Auth Service — ONLINE           ║");
-  console.log("╠═══════════════════════════════════════════════════╣");
-  console.log(`║  Port        : ${String(PORT).padEnd(34)} ║`);
-  console.log(`║  Environment : ${NODE_ENV.padEnd(34)} ║`);
-  console.log(`║  CORS Origin : ${ALLOWED_ORIGIN.padEnd(34)} ║`);
-  console.log("╚═══════════════════════════════════════════════════╝");
+  console.log("LazyNoter auth", { NODE_ENV, PORT, allowedOrigins });
+  for (const [provider, config] of Object.entries(oauth)) {
+    console.log(provider, "callback", config?.callbackURL ?? "disabled");
+  }
 });
 
 export default app;

@@ -1,4 +1,5 @@
 import { Router, Request, Response, NextFunction } from "express";
+import { FRONTEND_URL, IS_PRODUCTION, oauth } from "../config/env";
 import passport from "../config/passport";
 import { createOtpRecord, verifyOtpCode } from "../services/otpService";
 import { signToken } from "../utils/jwt";
@@ -11,8 +12,6 @@ const router = Router();
 // ---------------------------------------------------------------------------
 // Cookie configuration — HTTP-Only, Secure in production
 // ---------------------------------------------------------------------------
-const FRONTEND_URL = process.env.ALLOWED_ORIGIN?.trim() ?? "http://localhost:3000";
-const IS_PRODUCTION = process.env.NODE_ENV === "production";
 
 const cookieOptions = {
   httpOnly: true,                        // Inaccessible to JavaScript — XSS protection
@@ -184,16 +183,22 @@ function handleOAuthCallback(provider: string) {
 }
 
 // ── Google ────────────────────────────────────────────────────────────────
-router.get("/google", passport.authenticate("google", { scope: ["profile", "email"], session: false }));
-router.get("/google/callback", handleOAuthCallback("google"));
+if (oauth.google) {
+  router.get("/google", passport.authenticate("google", { scope: ["profile", "email"], session: false }));
+  router.get("/google/callback", handleOAuthCallback("google"));
+}
 
 // ── GitHub ────────────────────────────────────────────────────────────────
-router.get("/github", passport.authenticate("github", { scope: ["user:email"], session: false }));
-router.get("/github/callback", handleOAuthCallback("github"));
+if (oauth.github) {
+  router.get("/github", passport.authenticate("github", { scope: ["user:email"], session: false }));
+  router.get("/github/callback", handleOAuthCallback("github"));
+}
 
 // ── Facebook ──────────────────────────────────────────────────────────────
-router.get("/facebook", passport.authenticate("facebook", { scope: ["email"], session: false }));
-router.get("/facebook/callback", handleOAuthCallback("facebook"));
+if (oauth.facebook) {
+  router.get("/facebook", passport.authenticate("facebook", { scope: ["email", "public_profile"], session: false }));
+  router.get("/facebook/callback", handleOAuthCallback("facebook"));
+}
 
 // ============================================================================
 // [C] IDENTITY GATEWAY
