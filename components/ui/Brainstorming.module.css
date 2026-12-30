@@ -1,0 +1,167 @@
+.stage {
+  min-height: calc(100svh - 88px);
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3rem;
+  padding: 5rem 1.25rem 2rem;
+  background: #f8f9ff;
+  color: #121c2a;
+}
+
+.paper {
+  position: relative;
+  width: min(100%, 400px);
+  background: white;
+  border: 3px solid currentColor;
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  box-shadow: 6px 6px 0 rgb(18 28 42 / 14%);
+  text-align: center;
+  padding: clamp(26px, 6vw, 40px);
+}
+
+.bubble, .track, .shapes span {
+  border: 2px solid currentColor;
+  border-radius: 4px 10px 4px 10px / 10px 4px 10px 4px;
+}
+
+.bubble {
+  position: absolute;
+  top: -48px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  padding: 12px 24px;
+  background: white;
+}
+
+.bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -12px;
+  left: 40px;
+  width: 20px;
+  height: 20px;
+  background: white;
+  border: solid currentColor;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+
+.bubble span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulse 1.35s ease-in-out infinite;
+}
+
+.bubble span:nth-child(2) { animation-delay: 150ms; }
+.bubble span:nth-child(3) { animation-delay: 300ms; }
+
+/* The Stitch export embeds the illustrated tile at the center of the top 47%. */
+.nappy {
+  width: 132px;
+  aspect-ratio: 1;
+  margin: 22px auto 42px;
+  background: url('./brainstorming.png') center 19.635% / 970% auto no-repeat;
+  animation: float 3.8s ease-in-out infinite;
+}
+
+.paper h1 {
+  font-size: clamp(1.25rem, 5vw, 1.5rem);
+  font-weight: 800;
+  font-style: italic;
+  line-height: 1.33;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  color: #400075;
+}
+
+.paper p {
+  margin-top: 12px;
+  color: #494454;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+
+.track {
+  height: 24px;
+  overflow: hidden;
+  margin-top: 40px;
+  background: #eff2ff;
+}
+
+.track::before {
+  content: '';
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: #efdcff;
+  border-inline: 2px solid currentColor;
+  animation: sweep 2.8s ease-in-out infinite alternate;
+}
+
+.caption {
+  margin: 4px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .05em;
+}
+
+.shapes {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.shapes span:first-child {
+  width: 32px;
+  height: 32px;
+  transform: rotate(14deg);
+  background: #e6efff;
+  color: #707683;
+}
+
+.shapes span:nth-child(2) {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border-style: dashed;
+  color: #400075;
+}
+
+.shapes span:last-child {
+  width: 40px;
+  height: 24px;
+  transform: rotate(-6deg);
+  background: #fbe6df;
+  color: #707683;
+}
+
+@keyframes pulse {
+  50% { opacity: .3; transform: translateY(-3px) scale(.8); }
+}
+
+@keyframes float {
+  0%, 100% { transform: rotate(-1deg); }
+  50% { transform: translateY(-10px) rotate(1deg); }
+}
+
+@keyframes sweep {
+  from { transform: translateX(-10%); }
+  to { transform: translateX(160%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble span, .nappy, .track::before { animation: none; }
+}
+
+@media (max-height: 720px) {
+  .stage { gap: 1.5rem; padding-block: 4rem 1.5rem; }
+  .paper { padding-block: 24px; }
+  .nappy { margin-block: 8px 20px; width: 108px; }
+  .track { margin-top: 20px; }
+}
