@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { API_BASE_URL } from '@/lib/apiConfig';
 
 interface User {
@@ -13,7 +12,8 @@ interface User {
 }
 
 export default function WorkstationPage() {
-  const router = useRouter();
+  const [attempt, setAttempt] = useState(0);
+  const [unavailable, setUnavailable] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -23,27 +23,27 @@ export default function WorkstationPage() {
 
   // Fetch authentication state on mount
   useEffect(() => {
+    const controller = new AbortController();
     const checkAuth = async () => {
       try {
         const res = await fetch(`${API_BASE_URL}/api/v1/auth/me`, {
-          credentials: 'include'
+          credentials: 'include',
+          signal: controller.signal,
         });
-        if (res.status === 401) {
-          setUser(null);
-        } else if (res.ok) {
-          const data = await res.json();
-          setUser(data.user);
-        } else {
-          setUser(null);
-        }
-      } catch (err) {
-        setUser(null);
+        if (res.status === 401) return;
+        if (!res.ok) throw new Error('Workstation unavailable');
+        const data = await res.json();
+        if (!data.user?.id) throw new Error('Missing user');
+        if (!controller.signal.aborted) setUser(data.user);
+      } catch {
+        if (!controller.signal.aborted) setUnavailable(true);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
     checkAuth();
-  }, []);
+    return () => controller.abort();
+  }, [attempt]);
 
   // Mascot Cycle animation inside the Help Agent panel
   useEffect(() => {
@@ -156,13 +156,28 @@ export default function WorkstationPage() {
               </svg>
             </div>
             
-            <h1 className="font-headline text-3xl md:text-5xl font-extrabold text-[#0F172A] uppercase mb-4 tracking-tight">WORKSPACE LOCKED</h1>
-            <p className="font-body text-base text-[#494454] max-w-md mx-auto mb-8 font-semibold">Nappy is fine-tuning your engine. Authenticate to unlock and join the active session.</p>
-            <Link href="/login">
-              <button className="paper-block-btn px-10 py-4 text-xs font-bold uppercase tracking-wider">
-                [ AUTHENTICATE & JOIN ]
+            <h1 className="font-headline text-3xl md:text-5xl font-extrabold text-[#0F172A] uppercase mb-4 tracking-tight">{unavailable ? 'WORKSPACE OFFLINE' : 'WORKSPACE LOCKED'}</h1>
+            <p className="font-body text-base text-[#494454] max-w-md mx-auto mb-8 font-semibold">
+              {unavailable
+                ? "We could not reach your workstation. Try connecting again."
+                : "Nappy is fine-tuning your engine. Authenticate to unlock and join the active session."}
+            </p>
+            {unavailable ? (
+              <button
+                className="paper-block-btn px-10 py-4 text-xs font-bold uppercase tracking-wider"
+                onClick={() => {
+                  setLoading(true);
+                  setUnavailable(false);
+                  setAttempt(previous => previous + 1);
+                }}
+              >
+                [ Retry ]
               </button>
-            </Link>
+            ) : (
+              <Link href="/login" className="paper-block-btn inline-block px-10 py-4 text-xs font-bold uppercase tracking-wider">
+                [ AUTHENTICATE & JOIN ]
+              </Link>
+            )}
           </div>
         </div>
       </div>

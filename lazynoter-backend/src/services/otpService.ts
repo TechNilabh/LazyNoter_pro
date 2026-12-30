@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import prisma from "../lib/prismaClient";
@@ -22,32 +23,23 @@ export async function hashOtp(code: string): Promise<string> {
   return bcrypt.hash(code, BCRYPT_ROUNDS);
 }
 
-// ---------------------------------------------------------------------------
-// createOtpRecord — Full OTP lifecycle:
-//   1. Generate a random 6-digit code
-//   2. Delete any existing OTP records for this email (clean slate)
-//   3. Hash and store the new record with a 10-minute expiry
-//   4. Dispatch the plaintext code via email
-// ---------------------------------------------------------------------------
+// Serialize requests and verification even when there is no existing row to lock.
+async function lockEmail(tx: Prisma.TransactionClient, email: string) {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${email}, 0))`;
+}
+
 export async function createOtpRecord(email: string): Promise<void> {
   const plainCode = generateOtp();
-  const hashedCode = await hashOtp(plainCode);
-
-  const expiresAt = new Date(Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000);
-
-  // Atomic cleanup — remove all previous OTPs for this email
-  await prisma.otpRecord.deleteMany({ where: { email } });
-
-  // Store the new hashed OTP
-  const record = await prisma.otpRecord.create({
-    data: {
-      email,
-      code: hashedCode,
-      expiresAt,
-    },
+  const code = await hashOtp(plainCode);
+  const record = await prisma.$transaction(async tx => {
+    await lockEmail(tx, email);
+    await tx.otpRecord.deleteMany({ where: { email } });
+    return tx.otpRecord.create({
+      data: { email, code, expiresAt: new Date(Date.now() + OTP_EXPIRY_MINUTES * 60_000) },
+    });
   });
 
-  // Send the plaintext code to the user
+  // Keep network latency outside the transaction. A later resend owns a new ID.
   try {
     await sendOtpEmail(email, plainCode);
   } catch (error) {
@@ -56,39 +48,31 @@ export async function createOtpRecord(email: string): Promise<void> {
   }
 }
 
-// ---------------------------------------------------------------------------
-// verifyOtpCode — Validates a submitted OTP against the stored record
-//
-// Returns: { valid: true } | { valid: false; reason: string }
-// Automatically deletes the record after successful verification
-// ---------------------------------------------------------------------------
-export async function verifyOtpCode(
-  email: string,
-  inputCode: string
-): Promise<{ valid: true } | { valid: false; reason: string }> {
-  const record = await prisma.otpRecord.findFirst({
-    where: { email },
-    orderBy: { createdAt: "desc" }, // always check the most recent OTP
+export async function verifyOtpCode(email: string, inputCode: string) {
+  return prisma.$transaction(async tx => {
+    await lockEmail(tx, email);
+    const record = await tx.otpRecord.findFirst({
+      where: { email },
+      orderBy: { createdAt: "desc" },
+    });
+    if (!record) {
+      return { valid: false, reason: "No verification code found for this email. Please request a new one." } as const;
+    }
+    if (record.expiresAt <= new Date()) {
+      await tx.otpRecord.deleteMany({ where: { email } });
+      return { valid: false, reason: "Verification code has expired. Please request a new one." } as const;
+    }
+    if (!(await bcrypt.compare(inputCode, record.code))) {
+      return { valid: false, reason: "Invalid verification code. Please check and try again." } as const;
+    }
+
+    // Also clear any older codes created before per-email locking was introduced.
+    await tx.otpRecord.deleteMany({ where: { email } });
+    const user = await tx.user.upsert({
+      where: { email },
+      create: { email, provider: "EMAIL", isVerified: true },
+      update: { isVerified: true },
+    });
+    return { valid: true, user } as const;
   });
-
-  if (!record) {
-    return { valid: false, reason: "No verification code found for this email. Please request a new one." };
-  }
-
-  // Check expiry before bcrypt to fail fast on cheap operation
-  if (record.expiresAt < new Date()) {
-    await prisma.otpRecord.delete({ where: { id: record.id } });
-    return { valid: false, reason: "Verification code has expired. Please request a new one." };
-  }
-
-  const isMatch = await bcrypt.compare(inputCode, record.code);
-
-  if (!isMatch) {
-    return { valid: false, reason: "Invalid verification code. Please check and try again." };
-  }
-
-  // Consume the OTP — one-time use
-  await prisma.otpRecord.delete({ where: { id: record.id } });
-
-  return { valid: true };
 }

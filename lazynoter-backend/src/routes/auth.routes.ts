@@ -115,19 +115,7 @@ router.post(
         return;
       }
 
-      // Upsert user — create if first-time, just verify if returning
-      const user = await prisma.user.upsert({
-        where: { email: normalizedEmail },
-        create: {
-          email: normalizedEmail,
-          provider: "EMAIL",
-          isVerified: true,
-        },
-        update: {
-          isVerified: true,
-        },
-      });
-
+      const { user } = result;
       issueAuthCookie(res, user.id, user.email, user.provider);
 
       res.status(200).json({

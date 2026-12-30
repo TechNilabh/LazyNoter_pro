@@ -253,7 +253,7 @@ export default function SignUp() {
               onClose={() => setIsOtpOpen(false)}
               onSuccess={(token) => {
                 setIsOtpOpen(false);
-                router.push('/dashboard');
+                router.push('/workstation');
               }}
             />
 
