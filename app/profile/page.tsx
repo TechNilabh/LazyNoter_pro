@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ProfileSetupView } from '@/features/onboarding/views/ProfileSetupView';
+import { Brainstorming } from '@/components/ui/Brainstorming';
 import { API_BASE_URL } from '@/lib/apiConfig';
 
 export default function Profile() {
@@ -32,11 +33,11 @@ export default function Profile() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F9F9F7] flex items-center justify-center">
-        <div className="font-mono text-xs uppercase tracking-wider font-extrabold text-[#111111] animate-pulse">
-          Validating Security Credentials...
-        </div>
-      </div>
+      <Brainstorming
+        title="Opening your profile..."
+        detail="Nappy is checking your sign-in."
+        status="Checking access"
+      />
     );
   }
 

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { Brainstorming } from '@/components/ui/Brainstorming';
 import { API_BASE_URL } from '@/lib/apiConfig';
 
 interface User {
@@ -56,12 +57,11 @@ export default function WorkstationPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#FAF9F6] text-[#0F172A] font-bold">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 border-4 border-[#8b5cf6] border-t-transparent rounded-full animate-spin"></div>
-          <span>Calibrating workspace...</span>
-        </div>
-      </div>
+      <Brainstorming
+        title="Opening your workstation..."
+        detail="Nappy is checking your sign-in."
+        status="Checking access"
+      />
     );
   }
 
@@ -70,7 +70,7 @@ export default function WorkstationPage() {
   // ----------------------------------------------------
   if (!user) {
     return (
-      <div className="min-h-[calc(100vh-80px)] mt-20 flex items-center justify-center p-6 bg-[#FAF9F6] text-[#0F172A]">
+      <div className="min-h-[calc(100svh-88px)] flex items-center justify-center p-6 bg-[#FAF9F6] text-[#0F172A]">
         {/* Style block for hand-drawn designs inside this scope */}
         <style dangerouslySetInnerHTML={{ __html: `
           .organic-border {
@@ -269,7 +269,7 @@ export default function WorkstationPage() {
   ];
 
   return (
-    <div className="min-h-[calc(100vh-80px)] mt-20 flex flex-col bg-[#FAF9F6] text-[#0F172A]">
+    <div className="min-h-[calc(100svh-88px)] flex flex-col bg-[#FAF9F6] text-[#0F172A]">
       <style dangerouslySetInnerHTML={{ __html: `
         .hand-drawn-border {
           border: 3px solid #121c2a;
@@ -296,17 +296,17 @@ export default function WorkstationPage() {
           background: #f2f3ff;
         }
         /* Custom layout structures */
-        .workspace-grid {
-          height: calc(100vh - 150px);
+        @media (min-width: 1024px) {
+          .workspace-grid { height: calc(100svh - 88px); }
         }
       `}} />
 
-      <main className="flex-grow w-full max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-[25%_55%_20%] gap-0 workspace-grid overflow-hidden border-[#0f172a] border-t-2 border-x-2 shadow-[6px_6px_0_0_#0f172a]">
+      <div className="flex-grow w-full max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-[25%_52%_23%] gap-0 workspace-grid overflow-hidden border-[#0f172a] border-t-2 border-x-2 shadow-[6px_6px_0_0_#0f172a]">
         {/* Col 1: Session History */}
         <aside className="border-r-2 border-[#0F172A] p-4 bg-[#f2f3ff] overflow-y-auto max-h-full flex flex-col gap-4">
           <div className="flex justify-between items-center pb-2 border-b-2 border-[#0F172A] border-dashed">
             <h2 className="font-headline text-lg font-bold italic uppercase">Session History</h2>
-            <span className="material-icons text-[#8b5cf6]">history</span>
+            <span className="material-symbols-outlined text-[#8b5cf6]">history</span>
           </div>
           <div className="space-y-4">
             <div className="hand-drawn-border bg-white p-4 blob-shadow cursor-pointer border-[#8b5cf6] hover:scale-[1.02] transition-transform">
@@ -323,21 +323,10 @@ export default function WorkstationPage() {
               <h3 className="font-bold text-sm leading-tight">SaaS Growth Frameworks</h3>
               <p className="text-[10px] text-gray-500 italic mt-1">Yesterday, 4:15 PM</p>
             </div>
-          </div>
-
-          {/* SVG Showcase inside Workstation */}
-          <div className="mt-auto pt-4 border-t-2 border-[#0F172A] border-dashed">
-            <h4 className="font-bold text-[10px] text-gray-500 uppercase tracking-widest mb-2 text-center">Inlined Mascot Guides</h4>
-            <div className="grid grid-cols-3 gap-2">
-              <div className="border-2 border-[#0F172A] p-1 bg-purple-50 rounded shadow-[2px_2px_0_0_#0F172A]" title="Nappy Sleep">
-                {mascotSvgs[0]}
-              </div>
-              <div className="border-2 border-[#0F172A] p-1 bg-yellow-50 rounded shadow-[2px_2px_0_0_#0F172A]" title="Wakey Active">
-                {mascotSvgs[1]}
-              </div>
-              <div className="border-2 border-[#0F172A] p-1 bg-blue-50 rounded shadow-[2px_2px_0_0_#0F172A]" title="Drowsy Tired">
-                {mascotSvgs[2]}
-              </div>
+            <div className="hand-drawn-border bg-white p-4 blob-shadow opacity-80 hover:opacity-100 hover:rotate-1 transition-transform">
+              <span className="text-[10px] font-bold px-2 py-0.5 bg-green-100 border border-green-400 rounded">Dev</span>
+              <h3 className="font-bold text-sm leading-tight mt-1">Rust Memory Safety Basics</h3>
+              <p className="text-[10px] text-gray-500 italic mt-1">Oct 24, 2023</p>
             </div>
           </div>
         </aside>
@@ -349,10 +338,10 @@ export default function WorkstationPage() {
               <h1 className="text-3xl italic text-purple-700 font-extrabold font-headline">Mastering The Quantum Realm</h1>
               <div className="flex gap-4 mt-2">
                 <span className="flex items-center gap-1 text-xs font-bold text-gray-500">
-                  <span className="material-icons text-sm">schedule</span> 42 min session
+                  <span className="material-symbols-outlined text-sm">schedule</span> 42 min session
                 </span>
                 <span className="flex items-center gap-1 text-xs font-bold text-gray-500">
-                  <span className="material-icons text-sm">description</span> 1.2k words
+                  <span className="material-symbols-outlined text-sm">description</span> 1.2k words
                 </span>
               </div>
             </header>
@@ -367,7 +356,7 @@ export default function WorkstationPage() {
             </article>
           </div>
           
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid sm:grid-cols-3 gap-4">
             <button className="hand-drawn-border bg-[#e9d5ff] p-4 blob-shadow text-center font-bold text-xs hover:-translate-y-0.5 hover:shadow-[10px_10px_0_0_rgba(18,28,42,0.2)] transition-all">
               🗺️ Create AI Roadmap
             </button>
@@ -420,8 +409,23 @@ export default function WorkstationPage() {
               Send
             </button>
           </div>
+          <div className="flex flex-wrap gap-2">
+            {['Quiz Me', 'Summarize'].map(action => (
+              <button
+                key={action}
+                type="button"
+                className="paper-button-small px-3 py-1.5 text-xs font-bold"
+                onClick={() => {
+                  setChatInput(action === 'Quiz Me' ? 'Quiz me on these notes.' : 'Summarize these notes.');
+                  setMascotState(1);
+                }}
+              >
+                {action}
+              </button>
+            ))}
+          </div>
         </aside>
-      </main>
+      </div>
     </div>
   );
 }
