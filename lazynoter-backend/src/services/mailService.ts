@@ -1,33 +1,3 @@
-import nodemailer from "nodemailer";
-
-// ---------------------------------------------------------------------------
-// Detect SMTP configuration availability
-// ---------------------------------------------------------------------------
-const smtpHost = process.env.SMTP_HOST?.trim();
-const smtpPort = parseInt(process.env.SMTP_PORT ?? "587", 10);
-const smtpUser = process.env.SMTP_USER?.trim();
-const smtpPass = process.env.SMTP_PASS?.trim();
-const smtpFrom = process.env.SMTP_FROM?.trim() ?? "LazyNoter <no-reply@lazynoter.app>";
-const smtpInsecure = process.env.SMTP_INSECURE === "true";
-
-const isSmtpConfigured = Boolean(smtpHost && smtpUser && smtpPass);
-
-// Create transporter only when SMTP is fully configured
-const transporter = isSmtpConfigured
-  ? nodemailer.createTransport({
-      host: smtpHost,
-      port: smtpPort,
-      secure: smtpPort === 465 && !smtpInsecure, // TLS on 465, STARTTLS on 587
-      auth: {
-        user: smtpUser,
-        pass: smtpPass,
-      },
-      tls: {
-        rejectUnauthorized: !smtpInsecure,
-      },
-    })
-  : null;
-
 // ---------------------------------------------------------------------------
 // Neo-Brutalist OTP Email Template
 // Brand tokens: #F9F9F7 bone canvas · #111111 hard border · #6366F1 violet accent
@@ -372,99 +342,51 @@ function buildOtpEmailHtml(code: string): string {
 </html>`;
 }
 
-// ---------------------------------------------------------------------------
-// sendOtpEmail — Main export
-// Falls back to stdout console debug mode when SMTP is not configured
-// ---------------------------------------------------------------------------
-
-// ⚠️  CLOUD-HOST WARNING ────────────────────────────────────────────────────
-// Gmail SMTP (smtp.gmail.com:587) is frequently unreachable from cloud hosts
-// like Render because they block outbound SMTP ports (25, 465, 587) on free
-// plans to prevent spam.  Symptoms: ETIMEDOUT on CONN.
-//
-// Even with a valid Google App Password this will fail if Render blocks the port.
-//
-// RECOMMENDED MIGRATION: Switch to a transactional email API that uses HTTPS
-// (port 443) — completely immune to SMTP port-blocking:
-//   • Resend       → https://resend.com          (generous free tier, great DX)
-//   • SendGrid     → https://sendgrid.com
-//   • Mailgun      → https://mailgun.com
-//   • Brevo        → https://brevo.com
-//
-// Replace this service with their Node.js SDK and set RESEND_API_KEY (or
-// equivalent) as an env var on Render instead of SMTP_* vars.
-// ─────────────────────────────────────────────────────────────────────────────
-
-const SMTP_SEND_TIMEOUT_MS = 10_000; // 10 s — fail fast instead of hanging
-
-/** Wraps sendMail in a hard timeout so a stalled SMTP connection fails cleanly. */
-async function sendMailWithTimeout(options: nodemailer.SendMailOptions): Promise<void> {
-  if (!transporter) throw new Error("[MailService] Transporter not initialised.");
-
-  const sendPromise = transporter.sendMail(options);
-
-  const timeoutPromise = new Promise<never>((_, reject) =>
-    setTimeout(
-      () =>
-        reject(
-          new Error(
-            "SMTP connection timed out after 10 s. " +
-            "Render likely blocks outbound SMTP port 587/465. " +
-            "Migrate to a transactional email API (Resend, SendGrid, Mailgun)."
-          )
-        ),
-      SMTP_SEND_TIMEOUT_MS
-    )
-  );
-
-  await Promise.race([sendPromise, timeoutPromise]);
-}
-
 export async function sendOtpEmail(to: string, code: string): Promise<void> {
-  if (!isSmtpConfigured || !transporter) {
-    // ── SMTP FALLBACK: Terminal Debug Mode ──────────────────────────────────
-    console.log("\n╔══════════════════════════════════════════════════╗");
-    console.log("║         [LazyNoter] OTP DEBUG — STDOUT MODE       ║");
-    console.log("╠══════════════════════════════════════════════════╣");
-    console.log(`║  To      : ${to.padEnd(38)} ║`);
-    console.log(`║  OTP Code: ${code.padEnd(38)} ║`);
-    console.log("║  Expires : 10 minutes from now                   ║");
-    console.log("╚══════════════════════════════════════════════════╝\n");
-    return;
+  const apiKey = process.env.BREVO_API_KEY?.trim();
+  const email = process.env.BREVO_SENDER_EMAIL?.trim();
+  const name = process.env.BREVO_SENDER_NAME?.trim();
+  if (!apiKey || !email || !name) {
+    throw new Error("Email delivery failed: Brevo configuration incomplete.");
   }
 
-  // ── SMTP: Send real email ─────────────────────────────────────────────────
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15_000);
   try {
-    await sendMailWithTimeout({
-      from: smtpFrom,
-      to,
-      subject: `${code} — Your LazyNoter Verification Code`,
-      text: `Your LazyNoter verification code is: ${code}\n\nThis code expires in 10 minutes.\n\nIf you did not request this, please ignore this email.`,
-      html: buildOtpEmailHtml(code),
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      signal: controller.signal,
+      headers: {
+        "api-key": apiKey,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        sender: { name, email },
+        to: [{ email: to }],
+        subject: "Your LazyNoter verification code",
+        htmlContent: buildOtpEmailHtml(code),
+      }),
     });
-    console.log(`[MailService] OTP email sent successfully to: ${to}`);
-  } catch (err: any) {
-    const isTimeout = err?.message?.includes("timed out");
-    const isSmtpBlock =
-      err?.code === "ETIMEDOUT" ||
-      err?.code === "ECONNREFUSED" ||
-      err?.command === "CONN";
-
-    if (isTimeout || isSmtpBlock) {
-      console.error(
-        "[MailService] SMTP blocked/unreachable. " +
-        "Render may be blocking outbound port 587. " +
-        "Consider migrating to Resend/SendGrid HTTPS API.\n",
-        err?.message
-      );
-      throw new Error(
-        "Email delivery failed: SMTP server unreachable. " +
-        "Please try again later or contact support."
-      );
+    const body = await response.json().catch(() => null) as Record<string, unknown> | null;
+    // Brevo can echo submitted fields in errors. Keep only sanitized diagnostics.
+    const safeField = (value: unknown) => {
+      if (typeof value !== "string") return undefined;
+      return [apiKey, code, to, email].reduce(
+        (text, secret) => text.split(secret).join("[redacted]"), value
+      ).slice(0, 300);
+    };
+    if (!response.ok || typeof body?.messageId !== "string" || !body.messageId) {
+      console.error("[Brevo]", response.status, {
+        code: safeField(body?.code),
+        message: safeField(body?.message),
+      });
+      throw new Error("Brevo rejected the message");
     }
-
-    console.error("[MailService] Unexpected email error:", err);
+    console.log("[Brevo]", response.status, safeField(body.messageId));
+  } catch {
     throw new Error("Email delivery failed. Please try again later.");
+  } finally {
+    clearTimeout(timer);
   }
 }
-

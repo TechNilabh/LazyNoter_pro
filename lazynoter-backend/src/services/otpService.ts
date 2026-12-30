@@ -27,7 +27,7 @@ export async function hashOtp(code: string): Promise<string> {
 //   1. Generate a random 6-digit code
 //   2. Delete any existing OTP records for this email (clean slate)
 //   3. Hash and store the new record with a 10-minute expiry
-//   4. Dispatch the plaintext code via email or stdout fallback
+//   4. Dispatch the plaintext code via email
 // ---------------------------------------------------------------------------
 export async function createOtpRecord(email: string): Promise<void> {
   const plainCode = generateOtp();
@@ -39,7 +39,7 @@ export async function createOtpRecord(email: string): Promise<void> {
   await prisma.otpRecord.deleteMany({ where: { email } });
 
   // Store the new hashed OTP
-  await prisma.otpRecord.create({
+  const record = await prisma.otpRecord.create({
     data: {
       email,
       code: hashedCode,
@@ -48,7 +48,12 @@ export async function createOtpRecord(email: string): Promise<void> {
   });
 
   // Send the plaintext code to the user
-  await sendOtpEmail(email, plainCode);
+  try {
+    await sendOtpEmail(email, plainCode);
+  } catch (error) {
+    await prisma.otpRecord.deleteMany({ where: { id: record.id } });
+    throw error;
+  }
 }
 
 // ---------------------------------------------------------------------------

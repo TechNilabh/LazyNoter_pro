@@ -68,10 +68,7 @@ router.post(
       console.error("[RequestOtp] Error:", err);
 
       // Distinguish email delivery failures from other internal errors
-      const isEmailError =
-        err?.message?.includes("Email delivery failed") ||
-        err?.message?.includes("SMTP") ||
-        err?.message?.includes("unreachable");
+      const isEmailError = err?.message?.includes("Email delivery failed");
 
       if (isEmailError) {
         res.status(503).json({
