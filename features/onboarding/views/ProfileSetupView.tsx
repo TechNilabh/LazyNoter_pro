@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -10,54 +10,33 @@ import { Info, History, Bolt, Image as ImageIcon } from "lucide-react";
 import { useToast } from "@/components/ui/NotificationProvider";
 import { API_BASE_URL } from "@/lib/apiConfig";
 
-export const ProfileSetupView: React.FC = () => {
+export interface ProfileData {
+  id: string;
+  name: string | null;
+  role: string | null;
+  notionUrl: string | null;
+  focusMode: boolean;
+  instantSync: boolean;
+  selectedMascot: "nappy" | "wakey" | "drowsy";
+  avatarUrl: string | null;
+}
+
+export function ProfileSetupView({ user }: { user: ProfileData }) {
   const { showToast } = useToast();
   const router = useRouter();
   
-  // Profile settings state
-  const [selectedMascot, setSelectedMascot] = useState<"nappy" | "wakey" | "drowsy">("nappy");
-  const [fullName, setFullName] = useState("");
-  const [role, setRole] = useState("");
-  const [notionUrl, setNotionUrl] = useState("");
-  const [focusMode, setFocusMode] = useState(true);
-  const [instantSync, setInstantSync] = useState(false);
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [selectedMascot, setSelectedMascot] = useState(user.selectedMascot ?? "nappy");
+  const [fullName, setFullName] = useState(user.name ?? "");
+  const [role, setRole] = useState(user.role ?? "");
+  const [notionUrl, setNotionUrl] = useState(user.notionUrl ?? "");
+  const [focusMode, setFocusMode] = useState(user.focusMode ?? true);
+  const [instantSync, setInstantSync] = useState(user.instantSync ?? false);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(user.avatarUrl ?? null);
   const [avatarBase64, setAvatarBase64] = useState<string | null>(null);
   const [isInitializing, setIsInitializing] = useState(false);
 
   // Hidden file input ref
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  // Fetch current user details on mount to pre-populate inputs
-  useEffect(() => {
-    const loadProfile = async () => {
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/v1/auth/me`, {
-          credentials: "include"
-        });
-        if (res.ok) {
-          const data = await res.json();
-          const u = data.user;
-          if (u) {
-            setFullName(u.name || "");
-            setRole(u.role || "");
-            setNotionUrl(u.notionUrl || "");
-            setFocusMode(u.focusMode !== undefined ? u.focusMode : true);
-            setInstantSync(u.instantSync !== undefined ? u.instantSync : false);
-            if (u.selectedMascot) {
-              setSelectedMascot(u.selectedMascot as "nappy" | "wakey" | "drowsy");
-            }
-            if (u.avatarUrl) {
-              setAvatarPreview(u.avatarUrl);
-            }
-          }
-        }
-      } catch (err) {
-        console.error("Failed to load user profile:", err);
-      }
-    };
-    loadProfile();
-  }, []);
 
   // Handle disk upload zone trigger
   const triggerFileSelect = () => {
@@ -423,4 +402,4 @@ export const ProfileSetupView: React.FC = () => {
       </div>
     </div>
   );
-};
+}
