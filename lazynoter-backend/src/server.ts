@@ -8,6 +8,10 @@ import { authLimiter } from "./middleware/rateLimiter";
 
 const app = express();
 
+// Render terminates connections before Express. Trust only the nearest hop
+// for rate limiting, keeping direct local deployments on the socket address.
+if (process.env.RENDER === "true") app.set("trust proxy", 1);
+
 // ============================================================================
 // [1] CORE MIDDLEWARE
 // ============================================================================
