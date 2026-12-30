@@ -344,9 +344,9 @@ function buildOtpEmailHtml(code: string): string {
 
 export async function sendOtpEmail(to: string, code: string): Promise<void> {
   const apiKey = process.env.BREVO_API_KEY?.trim();
-  const email = process.env.BREVO_SENDER_EMAIL?.trim();
-  const name = process.env.BREVO_SENDER_NAME?.trim();
-  if (!apiKey || !email || !name) {
+  const email = process.env.BREVO_SENDER_EMAIL?.trim() || process.env.BREVO_SENDER_ADDRESS?.trim();
+  const name = process.env.BREVO_SENDER_NAME?.trim() || "LazyNoter";
+  if (!apiKey || !email) {
     throw new Error("Email delivery failed: Brevo configuration incomplete.");
   }
 
