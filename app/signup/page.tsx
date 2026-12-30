@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import OtpVerificationModal from '@/features/onboarding/components/OtpVerificationModal';
+import { submitOtp } from '@/lib/otp';
 import { API_BASE_URL } from '@/lib/apiConfig';
 
 export default function SignUp() {
@@ -161,19 +162,10 @@ export default function SignUp() {
                 setIsSubmitting(true);
                 setSubmitError(null);
                 try {
-                  const res = await fetch(`${API_BASE_URL}/api/v1/auth/request-otp`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email }),
-                    credentials: 'include',
-                  });
-                  const data = await res.json();
-                  if (!res.ok) {
-                    throw new Error(data.error || 'Failed to send OTP.');
-                  }
+                  await submitOtp(email);
                   setIsOtpOpen(true);
-                } catch (err: any) {
-                  setSubmitError(err.message || 'An error occurred.');
+                } catch (err) {
+                  setSubmitError(err instanceof Error ? err.message : 'Could not send the code.');
                 } finally {
                   setIsSubmitting(false);
                 }
@@ -251,7 +243,7 @@ export default function SignUp() {
               isOpen={isOtpOpen}
               email={email}
               onClose={() => setIsOtpOpen(false)}
-              onSuccess={(token) => {
+              onSuccess={() => {
                 setIsOtpOpen(false);
                 router.push('/workstation');
               }}

@@ -2,13 +2,13 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { API_BASE_URL } from '@/lib/apiConfig';
+import { submitOtp } from '@/lib/otp';
 
 interface OtpVerificationModalProps {
   email: string;
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: (token: string) => void;
+  onSuccess: () => void;
 }
 
 export default function OtpVerificationModal({
@@ -131,33 +131,16 @@ export default function OtpVerificationModal({
     setErrorMessage(null);
 
     try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/auth/verify-otp`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email,
-          code: fullOtp,
-        }),
-        credentials: 'include',
-      });
+      await submitOtp(email, fullOtp);
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || 'Verification failed');
-      }
-
-      // Success
       setMascotState('success');
       setTimeout(() => {
         setIsVerifying(false);
-        onSuccess(data.token || '');
+        onSuccess();
       }, 1500); // Wait for the success animation to finish
-    } catch (err: any) {
+    } catch (err) {
       setIsVerifying(false);
-      setErrorMessage(err.message || 'Incorrect verification code.');
+      setErrorMessage(err instanceof Error ? err.message : 'Incorrect verification code.');
       setMascotState('failure');
     }
   };
@@ -168,21 +151,10 @@ export default function OtpVerificationModal({
     setIsResending(true);
     setErrorMessage(null);
     try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/auth/request-otp`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email }),
-        credentials: 'include',
-      });
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || 'Failed to resend code');
-      }
+      await submitOtp(email);
       setResendTimer(30);
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Failed to resend code.');
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Failed to resend code.');
     } finally {
       setIsResending(false);
     }
