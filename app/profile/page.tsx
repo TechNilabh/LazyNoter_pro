@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ProfileSetupView, type ProfileData } from '@/features/onboarding/views/ProfileSetupView';
 import { Brainstorming } from '@/components/ui/Brainstorming';
 import { Button } from '@/components/ui/Button';
-import { API_BASE_URL } from '@/lib/apiConfig';
+import { sessionBase } from '@/lib/apiConfig';
 
 export default function Profile() {
   const router = useRouter();
@@ -17,7 +17,7 @@ export default function Profile() {
     const controller = new AbortController();
     const loadProfile = async () => {
       try {
-        const response = await fetch(`${API_BASE_URL}/api/v1/auth/me`, {
+        const response = await fetch(`${sessionBase()}/api/v1/auth/me`, {
           credentials: 'include',
           signal: controller.signal,
         });

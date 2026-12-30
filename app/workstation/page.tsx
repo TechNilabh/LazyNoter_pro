@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Brainstorming } from '@/components/ui/Brainstorming';
-import { API_BASE_URL } from '@/lib/apiConfig';
+import { sessionBase } from '@/lib/apiConfig';
 
 interface User {
   id: string;
@@ -27,7 +27,7 @@ export default function WorkstationPage() {
     const controller = new AbortController();
     const checkAuth = async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/api/v1/auth/me`, {
+        const res = await fetch(`${sessionBase()}/api/v1/auth/me`, {
           credentials: 'include',
           signal: controller.signal,
         });

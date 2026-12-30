@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { MascotCard } from "../components/MascotCard";
 import { Info, History, Bolt, Image as ImageIcon } from "lucide-react";
 import { useToast } from "@/components/ui/NotificationProvider";
-import { API_BASE_URL } from "@/lib/apiConfig";
+import { sessionBase } from "@/lib/apiConfig";
 
 export interface ProfileData {
   id: string;
@@ -69,7 +69,7 @@ export function ProfileSetupView({ user }: { user: ProfileData }) {
     e?.preventDefault();
     setIsInitializing(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/auth/profile`, {
+      const res = await fetch(`${sessionBase()}/api/v1/auth/profile`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -113,7 +113,7 @@ export function ProfileSetupView({ user }: { user: ProfileData }) {
 
   const handleLogout = async () => {
     try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/auth/logout`, {
+      const res = await fetch(`${sessionBase()}/api/v1/auth/logout`, {
         method: "POST",
         credentials: "include"
       });
