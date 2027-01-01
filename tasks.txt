@@ -1,5 +1,5 @@
 issues to fix:
 1.facebook oauth fail
 2.github oauth fail refirection issues
-3. email mfa failing check brevo
+3. verify live Resend OTP delivery after sender verification and Render configuration
 4. built the app now the extension portion

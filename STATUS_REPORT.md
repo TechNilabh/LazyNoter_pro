@@ -1,5 +1,8 @@
 # LazyNoter status report
 
+> Historical audit at `c0ec7e5`. The SMTP and Brevo notes below describe the
+> earlier system. For current email setup and testing see [EMAIL_DELIVERY.md](EMAIL_DELIVERY.md).
+
 ## Summary
 
 **30 December 2026 · D:/lazynoter · branch ver · c0ec7e5**

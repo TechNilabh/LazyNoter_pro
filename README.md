@@ -1,3 +1,9 @@
+## LazyNoter authentication email
+
+The Express backend sends verification codes over HTTPS. See the
+[Resend setup, test and rollback guide](EMAIL_DELIVERY.md) before deploying.
+The frontend and extension need no mail credentials.
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

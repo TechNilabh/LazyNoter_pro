@@ -31,7 +31,7 @@ The extension runs via Chrome Developer Mode -> Load Unpacked.
   - `lazynoter-backend/` (Express + TypeScript + Prisma)
     - `src/config/passport.ts` (OAuth strategies)
     - `src/routes/auth.routes.ts` (auth routes, cookies)
-    - `src/services/mailService.ts` (Brevo OTP email)
+    - `src/services/mailService.ts` (Resend HTTPS OTP email)
     - `src/lib/prismaClient.ts`, `prisma/schema.prisma`
   - `lib/apiConfig.ts` (frontend API endpoint config)
   - `lazynoter-extension/` (Chrome MV3 extension, see section 5)
@@ -42,7 +42,7 @@ The extension runs via Chrome Developer Mode -> Load Unpacked.
   production CORS). API prefix appears to be `/api/v1/...`.
   Local dev backend port: 8080.
 - Database: Neon serverless PostgreSQL (pooled), via Prisma.
-- Email: Brevo (OTP / transactional). Free plan = 300 emails/day account-wide.
+- Email: Resend via the Render backend. See EMAIL_DELIVERY.md for configuration.
 - Auth: Passport-based OAuth for Google, GitHub, Facebook, plus email OTP/MFA.
 - Design: Google Stitch project "LazyNoter Design System Guide",
   ID 16267165298407396100.
@@ -122,18 +122,12 @@ NOT built yet (the real functional gap):
    Settings) includes `https://lazynoter-pro.onrender.com/api/v1/auth/facebook/callback`;
    testing account has a role (Admin/Developer/Tester) since the app is in
    Development mode; passport scope must be an array `['email','public_profile']`.
-4. **Brevo OTP not emailed** (OTP only appears in Render logs). Likely causes:
-   unverified sender address, a shared API key with another project that used a
-   different sender, or the daily quota. Plan: create a NEW Brevo API key and a
-   verified sender dedicated to LazyNoter; set `BREVO_API_KEY` and
-   `BREVO_SENDER_EMAIL` in Render; log the full Brevo API response on every
-   send; check Brevo -> Transactional -> logs for delivered/blocked/bounced.
-   In the new Brevo UI: top-right gear icon -> Settings -> Senders, Domains &
-   IPs; API keys under SMTP & API.
-   (Env var names above are PROPOSED; audit must find the real ones.)
+4. **OTP delivery** requires a verified sender and a Resend sending key on Render.
+   Verify delivery and single-use sign-in using EMAIL_DELIVERY.md. Never log codes,
+   message bodies, credentials or full provider errors.
 
 Status of these fixes is UNKNOWN: it is not confirmed which manual steps
-(Render env vars, Google/GitHub/Facebook console changes, new Brevo key) were
+(Render env vars, Google/GitHub/Facebook console changes, Resend setup) were
 completed, or whether the proposed code changes were applied.
 
 ## 7. Planned roadmap (ordered)
