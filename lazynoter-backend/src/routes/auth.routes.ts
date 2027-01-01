@@ -2,6 +2,7 @@ import { Router, Request, Response, NextFunction } from "express";
 import { FRONTEND_URL, IS_PRODUCTION, oauth } from "../config/env";
 import passport from "../config/passport";
 import { createOtpRecord, verifyOtpCode } from "../services/otpService";
+import { EmailDeliveryError, isMailbox } from "../services/mailService";
 import { signToken } from "../utils/jwt";
 import { authMiddleware } from "../middleware/authMiddleware";
 import { otpLimiter } from "../middleware/rateLimiter";
@@ -30,13 +31,6 @@ function issueAuthCookie(res: Response, userId: string, email: string, provider:
   return token;
 }
 
-// ---------------------------------------------------------------------------
-// Simple email format validator (no heavy dependency needed)
-// ---------------------------------------------------------------------------
-function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
-}
-
 // ============================================================================
 // [A] EMAIL / OTP FLOW
 // ============================================================================
@@ -46,15 +40,15 @@ function isValidEmail(email: string): boolean {
  * Rate limited: otpLimiter (5/15min)
  *
  * Accepts: { email: string }
- * Generates a 6-digit OTP, hashes + stores it, dispatches via email/stdout.
+ * Stores a hash of the six-digit OTP and emails the code.
  */
 router.post(
   "/request-otp",
   otpLimiter,
   async (req: Request, res: Response): Promise<void> => {
-    const { email } = req.body as { email?: string };
+    const email = req.body?.email;
 
-    if (!email || !isValidEmail(email)) {
+    if (!isMailbox(email)) {
       res.status(400).json({ error: "A valid email address is required." });
       return;
     }
@@ -64,19 +58,16 @@ router.post(
       res.status(200).json({
         message: "Verification code sent. Check your email — it expires in 10 minutes.",
       });
-    } catch (err: any) {
-      console.error("[RequestOtp] Error:", err);
-
-      // Distinguish email delivery failures from other internal errors
-      const isEmailError = err?.message?.includes("Email delivery failed");
-
-      if (isEmailError) {
+    } catch (err) {
+      if (err instanceof EmailDeliveryError) {
+        console.error("[RequestOtp] Resend delivery failed", err.reason);
         res.status(503).json({
           error: "Email service temporarily unavailable. Please try again in a few minutes.",
         });
         return;
       }
 
+      console.error("[RequestOtp] Could not process OTP request");
       res.status(500).json({ error: "Failed to send verification code. Please try again." });
     }
   }
@@ -93,14 +84,14 @@ router.post(
   "/verify-otp",
   otpLimiter,
   async (req: Request, res: Response): Promise<void> => {
-    const { email, code } = req.body as { email?: string; code?: string };
+    const { email, code } = req.body ?? {};
 
-    if (!email || !isValidEmail(email)) {
+    if (!isMailbox(email)) {
       res.status(400).json({ error: "A valid email address is required." });
       return;
     }
 
-    if (!code || !/^\d{6}$/.test(code.trim())) {
+    if (typeof code !== "string" || !/^\d{6}$/.test(code.trim())) {
       res.status(400).json({ error: "A valid 6-digit verification code is required." });
       return;
     }
@@ -129,8 +120,8 @@ router.post(
           provider: user.provider,
         },
       });
-    } catch (err) {
-      console.error("[VerifyOtp] Error:", err);
+    } catch {
+      console.error("[VerifyOtp] Could not verify OTP");
       res.status(500).json({ error: "Verification failed. Please try again." });
     }
   }

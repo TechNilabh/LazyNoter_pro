@@ -41,7 +41,7 @@ export async function createOtpRecord(email: string): Promise<void> {
 
   // Keep network latency outside the transaction. A later resend owns a new ID.
   try {
-    await sendOtpEmail(email, plainCode);
+    await sendOtpEmail(email, plainCode, record.id);
   } catch (error) {
     await prisma.otpRecord.deleteMany({ where: { id: record.id } });
     throw error;

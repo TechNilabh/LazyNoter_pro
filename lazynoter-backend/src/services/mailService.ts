@@ -342,51 +342,78 @@ function buildOtpEmailHtml(code: string): string {
 </html>`;
 }
 
-export async function sendOtpEmail(to: string, code: string): Promise<void> {
-  const apiKey = process.env.BREVO_API_KEY?.trim();
-  const email = process.env.BREVO_SENDER_EMAIL?.trim() || process.env.BREVO_SENDER_ADDRESS?.trim();
-  const name = process.env.BREVO_SENDER_NAME?.trim() || "LazyNoter";
-  if (!apiKey || !email) {
-    throw new Error("Email delivery failed: Brevo configuration incomplete.");
+export class EmailDeliveryError extends Error {
+  constructor(readonly reason: number | "configuration" | "recipient" | "network" | "invalid_response") {
+    super("Email delivery failed");
   }
+}
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15_000);
-  try {
-    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
-      method: "POST",
-      signal: controller.signal,
-      headers: {
-        "api-key": apiKey,
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify({
-        sender: { name, email },
-        to: [{ email: to }],
-        subject: "Your LazyNoter verification code",
-        htmlContent: buildOtpEmailHtml(code),
-      }),
-    });
-    const body = await response.json().catch(() => null) as Record<string, unknown> | null;
-    // Brevo can echo submitted fields in errors. Keep only sanitized diagnostics.
-    const safeField = (value: unknown) => {
-      if (typeof value !== "string") return undefined;
-      return [apiKey, code, to, email].reduce(
-        (text, secret) => text.split(secret).join("[redacted]"), value
-      ).slice(0, 300);
-    };
-    if (!response.ok || typeof body?.messageId !== "string" || !body.messageId) {
-      console.error("[Brevo]", response.status, {
-        code: safeField(body?.code),
-        message: safeField(body?.message),
-      });
-      throw new Error("Brevo rejected the message");
-    }
-    console.log("[Brevo]", response.status, safeField(body.messageId));
-  } catch {
-    throw new Error("Email delivery failed. Please try again later.");
-  } finally {
-    clearTimeout(timer);
+export function isMailbox(value: unknown): value is string {
+  if (typeof value !== "string" || /[\r\n]/.test(value)) return false;
+  const address = value.trim();
+  return address.length <= 254 && /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(address);
+}
+
+// Validate at send time so missing mail settings don't disable OAuth or /health.
+function emailConfig() {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const sender = process.env.EMAIL_FROM?.trim() ?? "";
+  const named = /^[^<>\r\n]+<([^<>]+)>$/.exec(sender);
+  if (!apiKey || /\s/.test(apiKey) || !isMailbox(named?.[1] ?? sender)) {
+    throw new EmailDeliveryError("configuration");
   }
+  return { apiKey, from: named ? sender : `LazyNoter <${sender}>` };
+}
+
+type EmailMessage = { to: string; subject: string; html: string };
+
+async function sendEmail({ to, subject, html }: EmailMessage, idempotencyKey: string): Promise<void> {
+  if (!isMailbox(to)) throw new EmailDeliveryError("recipient");
+  const { apiKey, from } = emailConfig();
+  const body = JSON.stringify({ from, to: [to.trim()], subject, html });
+  const headers = {
+    Authorization: `Bearer ${apiKey}`,
+    "Content-Type": "application/json",
+    "User-Agent": "LazyNoter/1.0",
+    "Idempotency-Key": idempotencyKey,
+  };
+
+  // Retry once with identical content and key. Never expose provider error bodies.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    let delay = 300;
+    try {
+      const response = await fetch("https://api.resend.com/emails", {
+        method: "POST", headers, body, redirect: "error", signal: AbortSignal.timeout(7_000),
+      });
+      if (response.ok) {
+        const result = await response.json() as { id?: unknown } | null;
+        if (typeof result?.id !== "string" || !result.id.trim()) {
+          throw new EmailDeliveryError("invalid_response");
+        }
+        return;
+      }
+
+      const { status } = response;
+      await response.body?.cancel().catch(() => {});
+      const retryAfter = response.headers.get("retry-after");
+      if (retryAfter !== null) delay = Number(retryAfter) * 1000;
+      const transient = status >= 500 || (status === 429 && retryAfter !== null);
+      if (attempt || !transient || !Number.isFinite(delay) || delay < 0 || delay > 1000) {
+        throw new EmailDeliveryError(status);
+      }
+    } catch (error) {
+      if (error instanceof EmailDeliveryError) throw error;
+      if (error instanceof SyntaxError) throw new EmailDeliveryError("invalid_response");
+      if (attempt) throw new EmailDeliveryError("network");
+    }
+    await new Promise(resolve => setTimeout(resolve, delay));
+  }
+}
+
+export async function sendOtpEmail(to: string, code: string, recordId: string): Promise<void> {
+  await sendEmail({
+    to,
+    subject: "Your LazyNoter verification code",
+    html: buildOtpEmailHtml(code),
+  }, `otp/${recordId}`);
 }
